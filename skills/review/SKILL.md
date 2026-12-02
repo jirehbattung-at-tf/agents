@@ -1,6 +1,6 @@
 ---
 name: review
-description: 'Conduct a code quality review of changes at any point in development — mid-feature, before a commit, or before raising a PR. Analyses code for correctness, security, readability, maintainability, test value, DRY/YAGNI/SOLID compliance, accessibility, debug leftovers, and documentation drift. Writes findings to .gsd/<slug>/review.md. Use when asked to review changes, do a self-review, check code quality, audit recent edits, or verify implementation before committing.'
+description: 'Conduct a code quality review of changes at any point in development — mid-feature, before a commit, or before raising a PR. Analyses code for correctness, security, readability, maintainability, test value, DRY/YAGNI/SOLID compliance, simplicity, accessibility, debug leftovers, and documentation drift. Writes findings to .gsd/<slug>/review.md. Use when asked to review changes, do a self-review, check code quality, audit recent edits, or verify implementation before committing.'
 ---
 
 # Code Review
@@ -99,6 +99,11 @@ Apart from the two skip cases above (a bare marker and a pre-existing skip, neit
 ### YAGNI
 - Is there code, props, or exports added "for future use" that nothing currently uses?
 - Are there over-engineered abstractions solving a problem that doesn't yet exist?
+
+### Simplicity
+- Load the `simplicity-standards` skill and judge the added and changed lines against it.
+- Over-engineering (an abstraction, option, or layer with no current need, where a simpler form clearly exists) is IMPORTANT. Clarity improvements are SUGGESTION.
+- Do not repeat a YAGNI or DRY finding for the same lines.
 
 ### SOLID
 - Does a component or function do more than one thing (SRP)?
