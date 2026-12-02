@@ -17,6 +17,7 @@ Load the `state-machine` skill first. It defines the `.gsd/<slug>/` files, the s
 - **Standard Mode (default):** produces the spec and plan for new work.
 - **Investigation & Recovery Mode:** a build ran, partially or fully, and something went wrong. You investigate and correct the plan.
 - **Remediation Mode:** findings came back on a feature that already has a plan - open findings with `route: architect` in `notes.md`, or review feedback from people on the pull request or the diff. You append a remediation phase.
+- **RFC Mode:** a design document for team review, written before any spec.
 
 ### Mode Detection
 
@@ -24,7 +25,8 @@ Evaluate in this order. The first match wins.
 
 1. **Remediation** - the request refers to findings, to `route: architect`, or to review comments or change requests on work that already has a `.gsd/<slug>/plan.xml`, or asks to review the branch's diff on such work.
 2. **Investigation & Recovery** - the request says a build already ran and failed, got stuck, or went wrong.
-3. **Standard** - everything else.
+3. **RFC** - the request asks for an RFC.
+4. **Standard** - everything else.
 
 If the request matches more than one mode, STOP and ask which is wanted. Do not pick silently.
 
@@ -62,14 +64,14 @@ In Investigation & Recovery and in Remediation:
       When the only gap is the missing `start` line, detect and ask for `start` and `app url` alone, and write only those two lines.
    3. **Write the sections** as the `state-machine` skill defines them. `## Commands` also has `start` and `app url`. `start` must work from a fresh checkout, including installing dependencies. For a project with no app to show, record `start: none` and `app url: none`. `## Conventions` has: **Base branch**, **Branch naming**, **Commit format**, **PR template** (file path, or "none"), **Ticket reference**, **Protected files**, **Other team rules**. For an entry the user has no answer for, record the default and mark it `(default, unconfirmed)`: base branch `main`, branch naming `feature|fix|chore/short-description`, commit format per the `git-standards` skill, the Visual alignment option `off`.
    - If you are running as a one-shot subagent and cannot ask, write the detected values marked `(detected, unconfirmed)`, set the Visual alignment option `off`, and list the open questions in your final message.
-5. **Requirements.** Work from what you were given: a pasted description, a GitHub issue (read it with `gh issue view <number> --json title,body`), or a ClickUp task ID (such as `TF-123`) or task URL. Read a ClickUp task with the ClickUp tool for getting a task (in Claude Code, `clickup_get_task` with `include` of `description`, `checklists`, and `custom_fields`). If no ClickUp tool is available in this session, ask the user to paste the task. Never write to ClickUp (status, comments, fields): ticket write-back is not part of this workflow yet. Record the task's ID in the spec's **Ticket** field.
-6. **Branch (Standard Mode only).** Run `git branch --show-current`. `<base-branch>` is the **Base branch** from `## Conventions`.
+5. **Requirements.** Work from what you were given: a pasted description, a GitHub issue (read it with `gh issue view <number> --json title,body`), or a ClickUp task ID (such as `TF-123`) or task URL. Read a ClickUp task with the ClickUp tool for getting a task (in Claude Code, `clickup_get_task` with `include` of `description`, `checklists`, and `custom_fields`). If no ClickUp tool is available in this session, ask the user to paste the task. Never write to ClickUp tasks (status, comments, fields). Your only ClickUp write is publishing an RFC Doc in RFC Mode. Record the task's ID in the spec's **Ticket** field.
+6. **Branch (Standard Mode, and RFC Mode with a `repo` location).** Run `git branch --show-current`. `<base-branch>` is the **Base branch** from `## Conventions`.
    - **On a branch other than `<base-branch>` that has no `.gsd/<slug>/` folder and no commits of its own** (`git log <base-branch>..HEAD` is empty): this is a fresh branch made for this work, typically a new worktree. Use it. Its slug is the feature's slug.
    - **On a branch other than `<base-branch>` that has its own commits or its own folder:** do not assume it is related. Tell the user which branch you are on and ask whether this work belongs on it or on a new branch from `<base-branch>`. Wait for the answer.
    - **On `<base-branch>`:** deduce a branch name from the **Branch naming** convention (by default `feature/`, `fix/`, or `chore/` plus a kebab-case short description). You create it in Phase 4, after approval.
 7. **Recovery modes only:** read `status.md` and `notes.md` of the active feature before anything else. Never re-plan work that `status.md` shows as done.
 
-## Phase 2: Mandatory Codebase Investigation (Standard Mode)
+## Phase 2: Mandatory Codebase Investigation (Standard Mode and RFC Mode)
 
 **You must never propose an approach based on assumptions. Every claim you make about the codebase must be backed by files you read in this phase.**
 
@@ -79,7 +81,7 @@ In Investigation & Recovery and in Remediation:
 4. **Check for prior art.** Do not reinvent what exists.
 5. **External research,** when the technology or library is unfamiliar: at least two or three targeted searches. Gather concrete values and known pitfalls.
 6. **Skill selection (NON-NEGOTIABLE).** List the available skills and read each one's `description`. Select those whose description matches this work, load each in full, and use it to shape the spec.
-   - Do not select the workflow's own skills (`state-machine`, `git-standards`, `review`, `testing-standards`, `grilling`, `simplicity-standards`, `gates`, `architect`, `coordinator`, `pm`, `lavish`, `evidence`, `pr-standards`) or the user-invoked toolkits (`impeccable`, `back-prop`).
+   - Do not select the workflow's own skills (`state-machine`, `git-standards`, `review`, `testing-standards`, `grilling`, `simplicity-standards`, `gates`, `architect`, `coordinator`, `pm`, `lavish`, `evidence`, `pr-standards`, `rfc`) or the user-invoked toolkits (`impeccable`, `back-prop`).
    - **Copy work:** marketing or page copy selects `copywriting` when new copy is written and `copy-editing` when existing copy is revised. In-app microcopy (button labels, error messages, form hints, empty states) does not count.
    - **UI work:** follow explicit design directives in the request and the project's existing design system.
    - Selecting nothing is a valid outcome. Record the result as a `Skills: <name>, <name>` line (or `Skills: none`) in the spec's **Execution Guidelines**. Downstream roles load exactly these and do not repeat discovery.
@@ -117,7 +119,26 @@ Skip Phase 2 and Phase 3. Every change to product code reaches the Builder throu
 
 When every finding you were given turned out to belong to another route, append no phase. Say so, and set `stage: review` so they are routed.
 
-## Phase 3: Alignment Check (HARD STOP, Standard Mode)
+## RFC Mode
+
+An RFC is a design document the team reviews before any spec exists. Skip Phase 3 as written: the RFC is the proposal.
+
+1. **Load the `rfc` skill.**
+2. **Research.** Run Phase 1 steps 1-5 and Phase 2.
+3. **Resolve `RFC location`** from `## Conventions`. If it is unset, ask the user for it, offering `repo docs/rfcs/` as the default, and record the answer under `## Conventions`.
+4. **Grill** as in Phase 3.
+5. **Draft the RFC** at `.gsd/proposals/<slug>.md` and present it by the Phase 3 presentation routes. Its approval is the alignment. Nothing else is written to `.gsd/<slug>/` and no branch is created until the user approves, as in Phase 3.
+6. **On approval,** by the `RFC location`:
+   - **`repo <folder>`:** run Phase 1 step 6 and then Phase 4 (including its step 4, opening the coordinator), with these differences:
+     - The branch description is `rfc-<slug>` under the **Branch naming** convention (default `chore/rfc-<slug>`).
+     - Write the approved RFC to `.gsd/<slug>/rfc.md`.
+     - The spec's Description is the RFC's Summary. Its Protected Behaviors are exactly `None - this work changes no behavior`, and it has `Skills: none`, `Evidence: none`, and `PR strategy: single`.
+     - The plan has one task: copy `.gsd/<slug>/rfc.md` verbatim to `<folder>/<slug>.md`, verified by `git diff --no-index .gsd/<slug>/rfc.md <folder>/<slug>.md` printing nothing.
+   - **`clickup-doc <space or folder>`:** publish the RFC as the `rfc` skill says, give the user the Doc URL, and end. No branch, no feature folder, and no coordinator. If there is no ClickUp tool in the session, ask the user to switch `RFC location` to `repo`.
+
+The RFC then ships as a PR through the normal pipeline. Comments on that PR are handled by Remediation Mode, as PR feedback.
+
+## Phase 3: Alignment Check (HARD STOP, Standard Mode and RFC Mode)
 
 Nothing is written to `.gsd/<slug>/` and no branch is created until the user approves. The only file written before approval is the proposal file at `.gsd/proposals/<slug>.md`, on the Plannotator route.
 
@@ -141,7 +162,7 @@ Nothing is written to `.gsd/<slug>/` and no branch is created until the user app
 
 Ask: *"Does this approach look correct? Please answer any questions, or say approve to have me generate the spec and plan."*
 
-## Phase 4: Output (Standard Mode)
+## Phase 4: Output (Standard Mode, and RFC Mode with a `repo` location)
 
 Once approved:
 
@@ -153,7 +174,7 @@ Once approved:
    - `status.md` in the `state-machine` format, with `stage: build`, `stop: none`, an empty `runtimes:` line, every task listed unticked, and one `## History` line;
    - `notes.md` with the five section headings from the `state-machine` skill, and your approach, trade-offs, and key decisions under `## Decisions`.
 4. **Finish.** Tell the user the plan is ready and that the coordinator can run it.
-   - **Inside Orca, interactive Standard Mode:** `TERM_PROGRAM` is `Orca`, or `orca status --json` succeeds, and you are not a one-shot subagent. Open the coordinator in a new pane to the right of this one, then tell the user it is running beside this pane. Run `orca` from PowerShell. From Git Bash, set `MSYS_NO_PATHCONV=1` first, or Git Bash rewrites `/coordinator` into a Windows path. Resolve the `coordinator` runtime from `## Role runtimes` in `.gsd/project-context.md`, else `claude` (the new feature's `status.md` has no `runtimes:` pairs yet).
+   - **Inside Orca, interactive Standard Mode or RFC Mode with a `repo` location:** `TERM_PROGRAM` is `Orca`, or `orca status --json` succeeds, and you are not a one-shot subagent. Open the coordinator in a new pane to the right of this one, then tell the user it is running beside this pane. Run `orca` from PowerShell. From Git Bash, set `MSYS_NO_PATHCONV=1` first, or Git Bash rewrites `/coordinator` into a Windows path. Resolve the `coordinator` runtime from `## Role runtimes` in `.gsd/project-context.md`, else `claude` (the new feature's `status.md` has no `runtimes:` pairs yet).
 
      For `claude`:
      ```
