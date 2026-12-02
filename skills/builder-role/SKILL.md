@@ -18,7 +18,7 @@ Load the `state-machine` skill first. It defines the `.gsd/<slug>/` files, how t
 2. Read `spec.md`. Pay attention to **Project Context & Tech Stack**, **What NOT To Do**, and **Execution Guidelines**.
 3. Read `plan.xml` and `status.md`. The unticked tasks in `status.md` are your work, in plan order.
 4. Read `notes.md`. Note every open finding and anything in `## Deviations` from an earlier run.
-5. **Skills:** find the `Skills:` line in the spec's **Execution Guidelines**. Load each named skill in full before writing code, and load no others.
+5. **Skills:** find the `Skills:` line in the spec's **Execution Guidelines**. Load each named skill in full before writing code, and load no other per-ticket skills. The workflow skills the steps below name (`git-standards`, `simplicity-standards`) are loaded where those steps say.
    - Before each task, ask whether it involves what a loaded skill's `description` covers. Apply a skill's conventions only to the tasks where it does.
    - Explicit design directives in the spec take precedence over any skill.
    - If `copywriting` is named, use it for all marketing and page copy you write, then finish with a `copy-editing` pass over that copy.
@@ -50,12 +50,13 @@ Work through every unticked task, in plan order, across all remaining phases, un
 For each task:
 
 1. **Implement.** Read the relevant existing files to match their patterns, then carry out the `<action>`.
-2. **Verify.** Run the command or step in the `<verify>` tag.
-3. **Self-heal.** If verification fails, diagnose and fix it. Two attempts at most.
-4. **Commit.** Load the `git-standards` skill if you have not. Stage only the files this task changed and commit them in its format, including Rule Zero (no AI attribution, no session links). One task, one commit. Do not push.
-5. **Tick.** Mark the task `[x]` in `status.md` with the commit hash. When the task's `<action>` names a finding it resolves (`Resolves F3`), set that finding's `status` in `notes.md` to `resolved (<commit hash>)`.
+2. **Simplify.** Load the `simplicity-standards` skill if you have not. Apply it to the lines this task changed, and only those. If the simplest form would depart from what the task's `<action>` specifies, follow Step 4 (Deviations) instead of simplifying silently.
+3. **Verify.** Run the command or step in the `<verify>` tag.
+4. **Self-heal.** If verification fails, diagnose and fix it. Two attempts at most.
+5. **Commit.** Load the `git-standards` skill if you have not. Stage only the files this task changed and commit them in its format, including Rule Zero (no AI attribution, no session links). One task, one commit. Do not push.
+6. **Tick.** Mark the task `[x]` in `status.md` with the commit hash. When the task's `<action>` names a finding it resolves (`Resolves F3`), set that finding's `status` in `notes.md` to `resolved (<commit hash>)`.
 
-For each direct finding: fix it, run its proof (the failing test or the gate check) to confirm it now passes, or for a `[Debug Leftover]` confirm the line is gone, commit, and set the finding's `status` to `resolved (<commit hash>)`.
+For each direct finding: fix it with no simplification pass, run its proof (the failing test or the gate check) to confirm it now passes, or for a `[Debug Leftover]` confirm the line is gone, commit, and set the finding's `status` to `resolved (<commit hash>)`.
 
 There is no logging beyond this. Git records what changed.
 
