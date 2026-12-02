@@ -56,13 +56,15 @@ Never stage or commit anything under `.gsd/`.
 - **Merge-only:** add new patterns, stack details, and discoveries. Never delete or overwrite what is there.
 - **Four sections reflect the present, not history, and are updated in place** when the user gives new or corrected information:
   - `## Conventions` - base branch, branch naming, commit format, PR template, ticket reference, protected files, other team rules.
-  - `## Commands` - the exact commands the gates use, one per line:
+  - `## Commands` - the exact commands the gates and the evidence capture use, one per line:
     ```markdown
     ## Commands
     - test: <command>
     - lint: <command>
+    - start: <command>
+    - app url: <url>
     ```
-    Write `none` for a command the project does not have.
+    `start` starts the app from a fresh checkout, including installing dependencies. `app url` is where it answers locally. Write `none` for a command the project does not have.
   - `## Workflow options` - which optional parts of the workflow this project uses:
     ```markdown
     ## Workflow options
