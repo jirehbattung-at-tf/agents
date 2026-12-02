@@ -18,13 +18,13 @@ The repository can live at any path. It is installed into the tools that use it 
 
 | Role | Invoke | What it does | Edits |
 |---|---|---|---|
-| **Architect** | `/architect` | Researches the codebase, proposes an approach, and after you approve, writes the spec and the plan. Accepts a ClickUp task ID or URL as the ticket. Also plans every fix that needs a design decision. | `.gsd/` only |
+| **Architect** | `/architect` | Researches the codebase, proposes an approach, and after you approve, writes the spec and the plan. Accepts a ClickUp task ID or URL as the ticket. Writes RFCs for team review, as a PR or a ClickUp Doc. Also plans every fix that needs a design decision. | `.gsd/` only |
 | **Coordinator** | `/coordinator` | Runs the plan through the roles below and brings you in only at a stop. It routes; it never writes content or answers for you. | Status lines only |
 | **Builder** | run by the coordinator | Implements the plan's tasks, one atomic commit each. Builds only what was planned. | Source code |
 | **QA Engineer** | run by the coordinator | Writes the smallest set of tests that protects what the feature changed. Never edits source. | Tests only |
 | **Reviewer** | run by the coordinator, or `/reviewer` | Reviews the finished branch against its spec. Also reviews another developer's PR against its ticket. | Review files only |
 | **Integrator** | run by the coordinator | Runs the gates, drafts the PR with before and after screenshots, and after you approve, pushes and opens it. | The PR draft only |
-| **PM** (optional) | `/pm` | Turns a PRD or rough idea into prioritized backlog items. Only for projects that use the local backlog. | `backlog/` |
+| **PM** | `/pm` | Turns a PRD, rough idea, or approved RFC into prioritized ClickUp tickets. | ClickUp tasks |
 
 `/builder`, `/qa`, and `/integrator` also exist for running a single role by hand.
 
@@ -114,6 +114,7 @@ Git records what changed. These files record only what git cannot: what was appr
 | `git-standards` | Commit message format and the no-AI-attribution rule. |
 | `evidence` | Before and after screenshots of the pages a feature changes, for the PR. Loaded by the Integrator. |
 | `pr-standards` | The PR title and description format. Loaded by the Integrator. |
+| `rfc` | The RFC template and where an RFC is published (a PR in the repo or a ClickUp Doc). Loaded by the Architect in RFC Mode. |
 
 ### Per-project options
 
@@ -122,7 +123,6 @@ The Architect asks about these once per project and records the answer under `##
 | Option | What it turns on |
 |---|---|
 | **Visual alignment** | For UI work, the Architect presents its proposal as a `lavish` review page instead of text. Other proposals open in Plannotator when it is installed, else as text. |
-| **Backlog** | The `/pm` role, the `backlog/` folder (`backlog-protocol`, `backlog-list`), `roadmap-generator`, and the Notion mirror. The Architect accepts a backlog ID or `next` as the ticket, and the Integrator closes the item when its PR opens. |
 
 ### On demand
 
@@ -149,7 +149,7 @@ Check each tool first with its version command, and install only what is missing
 |---|---|---|---|---|
 | Claude Code | Everything | `winget install Anthropic.ClaudeCode` | `brew install --cask claude-code` | `claude --version` |
 | `git` | Everything | `winget install --id Git.Git -e --source winget` | `brew install git` | `git --version` |
-| Node.js 22+ | The install script, the gates script, PR screenshots, and the optional Lavish and Notion pieces | `winget install OpenJS.NodeJS.LTS` | `brew install node` | `node --version` |
+| Node.js 22+ | The install script, the gates script, PR screenshots, and the optional Lavish pieces | `winget install OpenJS.NodeJS.LTS` | `brew install node` | `node --version` |
 | GitHub CLI (`gh`) | The Integrator (opening PRs), the Reviewer (reading PRs), and tickets given as GitHub issues | `winget install GitHub.cli` | `brew install gh` | `gh --version` |
 | Codex CLI | Running roles in Codex instead of Claude Code (optional, see **Claude or Codex per role**) | `npm install -g @openai/codex` | `npm install -g @openai/codex` | `codex --version` |
 | Orca | Running each role in its own pane of the ticket's tab (see step 5) | [Download the installer](https://orca.dev/download) | `brew install --cask stablyai/orca/orca` | Open the app |
@@ -224,8 +224,7 @@ For sharing `.gsd/` between workspaces, see **Runtimes > Orca** below.
 
 - **Impeccable design hooks:** in a project where you use `/impeccable`, run `impeccable hooks on`. It writes the hooks itself.
 - **Plannotator sharing off:** set `PLANNOTATOR_SHARE=disabled` as a user environment variable, so no proposal or diff is ever uploaded for sharing. On Windows run `setx PLANNOTATOR_SHARE disabled`. On macOS add `export PLANNOTATOR_SHARE=disabled` to `~/.zshrc`.
-- **ClickUp tickets:** in Claude Code, connect the ClickUp connector at claude.ai. In Codex, add ClickUp's remote MCP server `https://mcp.clickup.com/mcp` and sign in to it (see `codex mcp --help`). Without it, paste the task text to the Architect.
-- **Notion backlog mirror:** only for allowlisted personal projects. Follow `skills/backlog-protocol/scripts/notion-sync/README.md`. Run `npm install` in that folder once per machine. On macOS, set `NOTION_TOKEN` in your shell profile (for example `export NOTION_TOKEN=...` in `~/.zshrc`) instead of a Windows user variable. A failed sync never blocks anything.
+- **ClickUp tickets:** in Claude Code, connect the ClickUp connector at claude.ai. In Codex, add ClickUp's remote MCP server `https://mcp.clickup.com/mcp` and sign in to it (see `codex mcp --help`). The PM uses it to create tickets, and the Architect uses it to publish RFC Docs. Without it, paste the task text to the Architect, and the PM prints its tickets as text.
 
 ### 7. Verify
 
@@ -296,12 +295,9 @@ Each role can run in Claude Code or in Codex. The default is Claude.
 worktree:
   sharedDirectories:
     - .gsd
-    - backlog   # only when the Backlog workflow option is on
 ```
 
-**Share `backlog/` too.** When the project's Backlog workflow option is `on`, the script does the same for `backlog/`: it creates and git-excludes `backlog/` and `backlog/archive/` in the primary checkout, lists `backlog` in the `orca.yaml` it writes, and links each linked workspace's `backlog` to the primary one. Roles never create `backlog/` themselves. With the option off or absent, nothing about `backlog/` is done.
-
-An existing `orca.yaml` is never edited, with one exception: when it is exactly the `.gsd`-only file an older version of the script wrote and the Backlog option is on, the script upgrades it to also list `backlog`. For a hand-written `orca.yaml` that does not list `.gsd`, the script warns and prints the lines to add. If it does not list `backlog` (option on), the primary warns, and a linked workspace refuses to link `backlog`: it exits with an error and the lines to add, because Orca only unlinks listed directories when a workspace is removed.
+An existing `orca.yaml` is never edited. For a hand-written `orca.yaml` that does not list `.gsd`, the script warns and prints the lines to add.
 
 Known limits:
 

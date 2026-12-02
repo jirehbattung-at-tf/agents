@@ -88,7 +88,7 @@ what is done, and each role must form its judgment from the files and the code a
 - When a request is about **building, testing, reviewing, or shipping planned work**, run
   it through the **coordinator**, which starts the **Builder**, **QAEngineer**,
   **Reviewer**, and **Integrator** in order and brings the user in only at a stop.
-- Other routing: **PM** (backlog and PRDs, for projects with the Backlog option on) and
+- Other routing: **PM** (turning PRDs, ideas, or approved RFCs into ClickUp tickets) and
   **Reviewer** in peer mode (reviewing someone else's PR).
 - A change that is not in the plan is unplanned work, however small. It goes to the
   Architect, or it is a finding with a route. No role builds it ad hoc.
