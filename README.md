@@ -107,6 +107,8 @@ Git records what changed. These files record only what git cannot: what was appr
 |---|---|
 | `state-machine` | The `.gsd/` layout, the status and notes files, finding routes, and the stop protocol. Loaded by every role. |
 | `gates` | The mechanical checks as a script: test and lint commands, skip markers and debug leftovers on added lines, AI attribution in commits, protected files, branch freshness. |
+| `grilling` | The Architect's interview before it proposes, one round of numbered questions at a time. Also usable on demand ("grill me"). From Matt Pocock's skills (MIT). |
+| `simplicity-standards` | What simpler code means. Loaded by the Builder's simplification pass and the `review` skill. |
 | `testing-standards` | What earns a test, what never does, how strong a test must be, and how tests are pruned and judged. |
 | `review` | The code quality review the Reviewer applies. Also usable on demand. |
 | `git-standards` | Commit message format and the no-AI-attribution rule. |
@@ -117,7 +119,7 @@ The Architect asks about these once per project and records the answer under `##
 
 | Option | What it turns on |
 |---|---|
-| **Visual alignment** | For UI work, the Architect presents its proposal as a `lavish` review page instead of text. |
+| **Visual alignment** | For UI work, the Architect presents its proposal as a `lavish` review page instead of text. Other proposals open in Plannotator when it is installed, else as text. |
 | **Backlog** | The `/pm` role, the `backlog/` folder (`backlog-protocol`, `backlog-list`), `roadmap-generator`, and the Notion mirror. The Architect accepts a backlog ID or `next` as the ticket, and the Integrator closes the item when its PR opens. |
 
 ### On demand
@@ -149,8 +151,11 @@ Check each tool first with its version command, and install only what is missing
 | GitHub CLI (`gh`) | The Integrator (opening PRs), the Reviewer (reading PRs), and tickets given as GitHub issues | `winget install GitHub.cli` | `brew install gh` | `gh --version` |
 | Codex CLI | Running roles in Codex instead of Claude Code (optional, see **Claude or Codex per role**) | `npm install -g @openai/codex` | `npm install -g @openai/codex` | `codex --version` |
 | Orca | Running each role in its own pane of the ticket's tab (see step 5) | [Download the installer](https://orca.dev/download) | `brew install --cask stablyai/orca/orca` | Open the app |
+| Plannotator | Reviewing the Architect's proposals and the branch diff in the browser (optional; falls back to text) | `$env:PLANNOTATOR_MINIMAL = "1"; irm https://plannotator.ai/install.ps1 \| iex` | `curl -fsSL https://plannotator.ai/install.sh \| bash -s -- --minimal` | `plannotator --version` |
 
 Homebrew itself is installed from [brew.sh](https://brew.sh). Open a new terminal after installing a tool so it is on the `PATH`.
+
+The minimal Plannotator install writes only the binary: no skills, hooks, or plugin.
 
 ### 2. User steps
 
@@ -216,6 +221,7 @@ For sharing `.gsd/` between workspaces, see **Runtimes > Orca** below.
 ### 6. Optional
 
 - **Impeccable design hooks:** in a project where you use `/impeccable`, run `impeccable hooks on`. It writes the hooks itself.
+- **Plannotator sharing off:** set `PLANNOTATOR_SHARE=disabled` as a user environment variable, so no proposal or diff is ever uploaded for sharing. On Windows run `setx PLANNOTATOR_SHARE disabled`. On macOS add `export PLANNOTATOR_SHARE=disabled` to `~/.zshrc`.
 - **Notion backlog mirror:** only for allowlisted personal projects. Follow `skills/backlog-protocol/scripts/notion-sync/README.md`. Run `npm install` in that folder once per machine. On macOS, set `NOTION_TOKEN` in your shell profile (for example `export NOTION_TOKEN=...` in `~/.zshrc`) instead of a Windows user variable. A failed sync never blocks anything.
 
 ### 7. Verify
@@ -306,7 +312,7 @@ Each new workspace then gets `.gsd` as a link to the primary checkout's folder (
 
 **The Orca UI and the three gates.**
 - **Plan approval** happens in the Architect's pane.
-- **Before ship approval,** review the branch's diff in Orca and annotate the lines you want changed. A change you ask for there is unplanned work: send the annotations to the Architect, not to the Builder, so it is planned like any other fix. The coordinator also opens the PR draft (`.gsd/<slug>/pr.md`) as a tab in the workspace, where you can read it rendered or edit it before you answer. Then answer the ship-approval stop.
+- **Before ship approval,** review the branch's diff by running `/architect Review the diff` (or asking the Architect in its pane). It opens the diff in Plannotator and records your annotations as findings, which it plans as a remediation phase. The coordinator also opens the PR draft (`.gsd/<slug>/pr.md`) as a tab in the workspace, where you can read it rendered or edit it before you answer. Then answer the ship-approval stop.
 - **After the build,** use Design Mode in Orca's browser to point at UI elements you want adjusted. Those adjustments are unplanned work too, and go to the Architect the same way.
 
 ---
