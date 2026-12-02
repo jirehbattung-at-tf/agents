@@ -41,6 +41,6 @@ How and in what order it ships, including migration and rollback.
 The `RFC location` entry in `## Conventions` of `project-context.md` says where an RFC is published. It has one of two forms:
 
 - `repo <folder>`: the RFC is written to `<folder>/<slug>.md` and ships as a PR through the normal pipeline. The default offered is `repo docs/rfcs/`.
-- `clickup-doc <space or folder>`: the RFC is published as a ClickUp Doc. Resolve the container ID from the name, then create the Doc with `clickup_create_document` (visibility `PUBLIC`, `create_page: false`) and one page holding the RFC Markdown with `clickup_create_document_page`. Report the Doc URL to the user.
+- `clickup-doc <space or folder>`: the RFC is published as a ClickUp Doc. Resolve the container ID from the name with `clickup_get_workspace_hierarchy`, then create the Doc with `clickup_create_document` (visibility `PUBLIC`, `create_page: false`) and one page holding the RFC Markdown with `clickup_create_document_page`. Report the Doc URL to the user.
 
 Without a ClickUp tool in the session, `clickup-doc` cannot be used: ask the user to switch the convention to `repo`.
