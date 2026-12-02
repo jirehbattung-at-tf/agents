@@ -22,6 +22,7 @@ Git already records what changed. These files record only what git cannot: what 
     notes.md                  decisions, deviations, findings, test ledger
     review.md                 the Reviewer's last self review
     pr.md                     the PR draft awaiting ship approval
+    rfc.md                    the approved RFC (RFC Mode, `repo` location)
   peer-reviews/<slug>.md      Reviewer output for another developer's PR
   proposals/<slug>.md         the Architect's proposal under review, before approval
 ```
@@ -36,7 +37,7 @@ Before reading or writing `.gsd/` for the first time in a run, run this from the
 node "${CLAUDE_SKILL_DIR}/scripts/gsd-setup.mjs"
 ```
 
-It creates `.gsd/`, git-excludes it, sets up Orca's shared `.gsd` (`orca.yaml`, and the link from a linked worktree), and, when the Backlog workflow option in `project-context.md` is `on`, does the same for the shared `backlog/`. It is safe to run every time. A role never creates `backlog/` itself: only this script does, in the primary checkout. If it exits non-zero, stop and show the user its message. If it warns about `orca.yaml`, pass the warning on to the user.
+It creates `.gsd/`, git-excludes it, sets up Orca's shared `.gsd` (`orca.yaml`, and the link from a linked worktree). It is safe to run every time. If it exits non-zero, stop and show the user its message. If it warns about `orca.yaml`, pass the warning on to the user.
 
 If `${CLAUDE_SKILL_DIR}` is not substituted in your environment, the script is at `scripts/gsd-setup.mjs` inside this skill's folder.
 
@@ -55,7 +56,7 @@ Never stage or commit anything under `.gsd/`.
 
 - **Merge-only:** add new patterns, stack details, and discoveries. Never delete or overwrite what is there.
 - **Four sections reflect the present, not history, and are updated in place** when the user gives new or corrected information:
-  - `## Conventions` - base branch, branch naming, commit format, PR template, ticket reference, protected files, other team rules.
+  - `## Conventions` - base branch, branch naming, commit format, PR template, ticket reference, protected files, other team rules. Two entries are optional and asked by the role that first needs them: `RFC location` (`repo <folder>` or `clickup-doc <space or folder>`, asked by the Architect) and `ClickUp list` (`<name> (<id>)`, asked by the PM).
   - `## Commands` - the exact commands the gates and the evidence capture use, one per line:
     ```markdown
     ## Commands
@@ -69,7 +70,6 @@ Never stage or commit anything under `.gsd/`.
     ```markdown
     ## Workflow options
     - Visual alignment (Lavish): on | off
-    - Backlog (PM, backlog folder, roadmap, Notion): on | off
     ```
     When an option is `off` or the section is missing, do not read the skills or files that option covers.
   - `## Role runtimes` (optional) - which tool runs each role by default, `claude` or `codex`, one line per role key (`architect`, `coordinator`, `builder`, `qa`, `reviewer`, `integrator`):

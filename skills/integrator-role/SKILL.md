@@ -70,16 +70,14 @@ Run this only on the user's approval. If the answer asks for changes to the draf
 
 1. **Re-check.** Confirm `git status --porcelain` is still clean outside `.gsd/` and that `HEAD` is the commit the user saw. If new commits exist, go back to Run 1.
 2. **Push.** Run `git push -u origin HEAD`. Never force-push.
-3. **Existing PR.** Run `gh pr view --json url,state`. If an open PR exists for this branch, the push has updated it: do not create a second one. Record its URL and skip step 4 and step 6.
+3. **Existing PR.** Run `gh pr view --json url,state`. If an open PR exists for this branch, the push has updated it: do not create a second one. Record its URL and skip step 4.
 4. **Open the PR.** Write the body (`pr.md` without its title line) to `.gsd/<slug>/pr-body.md`, in the same folder as `evidence/`, so relative image paths resolve. Read the title from the first line of `pr.md`. Add one `--attach` per file in `.gsd/<slug>/evidence/`:
    ```bash
    gh pr create --base <base-branch> --title "<title>" --body-file .gsd/<slug>/pr-body.md --attach ".gsd/<slug>/evidence/<file>#<label>"
    ```
    If `gh pr create` exits non-zero but prints a PR URL, the PR exists and only some uploads failed: record the URL, report the failed attachments, and do not retry `create`. If it fails with no URL (not authenticated, no remote), do not retry blindly. Report the error and ask the user to create the PR manually from `pr.md`.
 5. **Record.** Set `stage: done` and `stop: none` in `status.md`, and append a `## History` line with the PR URL, or with the fallback outcome.
-6. **Backlog (optional).** Only when all of these hold: a PR was opened in this run, `## Workflow options` in `project-context.md` has the Backlog option `on`, and the spec's **Backlog ID** is not `none`. Then load the `backlog-protocol` skill and follow its "Closing an Item After Its PR Opens" section. Never mark work as shipped when it did not ship.
-
-End with the PR URL, the warnings that were carried into the description, and any backlog item closed.
+End with the PR URL and the warnings that were carried into the description.
 
 ## Stops
 

@@ -36,7 +36,7 @@ You decide from two sources and nothing else: `status.md`, and the `severity`, `
 - **The branch has a `.gsd/<slug>/` folder:** continue it with the loop below, whatever stage it is in.
 - **Several folders exist and none matches the branch:** say which exist and ask.
 
-A ticket can be pasted text, a GitHub issue number or URL, or, when the project's Backlog workflow option is `on`, a backlog ID or `next`. Pass it on as given. Do not fetch or summarize it yourself.
+A ticket can be pasted text, a GitHub issue number or URL, or a ClickUp task ID or URL. Pass it on as given. Do not fetch or summarize it yourself.
 
 ## The Loop
 

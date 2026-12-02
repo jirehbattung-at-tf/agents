@@ -6,14 +6,8 @@
 //
 // It makes sure the primary checkout has a git-excluded .gsd/ folder and an
 // orca.yaml listing .gsd as a shared directory (created only when absent, never
-// edited, except that its own old .gsd-only output is upgraded to also list
-// backlog), and, when run from a linked worktree, links the worktree's .gsd to
+// edited), and, when run from a linked worktree, links the worktree's .gsd to
 // the primary one the way Orca does.
-//
-// When .gsd/project-context.md has the Backlog workflow option on, the same is
-// done for backlog/: the primary gets a git-excluded backlog/archive/, orca.yaml
-// lists backlog, and a linked worktree links its backlog to the primary one. A
-// linked worktree refuses to link backlog (exit 1) when orca.yaml does not list it.
 //
 // Exit code: 0 on success (warnings allowed), 1 when setup could not be done.
 
@@ -22,7 +16,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ORCA_YAML_GSD = 'worktree:\n  sharedDirectories:\n    - .gsd\n';
-const ORCA_YAML_BACKLOG = `${ORCA_YAML_GSD}    - backlog\n`;
 const ADD_LINES = (name) => `  worktree:\n    sharedDirectories:\n      - ${name}`;
 const actions = [];
 
@@ -94,48 +87,21 @@ if (!fs.existsSync(primaryGsd)) {
   actions.push('created .gsd/');
 }
 
-// 3b. Backlog option (read from the primary's project-context.md).
-let backlogOn = false;
-try {
-  const ctx = fs.readFileSync(path.join(primaryGsd, 'project-context.md'), 'utf8');
-  backlogOn = /^\s*-\s*Backlog\b[^:\n]*:\s*on\b/im.test(ctx);
-} catch { /* missing file means off */ }
-const primaryBacklog = path.join(primary, 'backlog');
-if (backlogOn && !fs.existsSync(primaryBacklog)) {
-  fs.mkdirSync(path.join(primaryBacklog, 'archive'), { recursive: true });
-  actions.push('created backlog/');
-}
-
 // 4. Exclusions (shared by every worktree).
 const excludeFile = path.join(commonDir, 'info', 'exclude');
 if (!isIgnored(primary, '.gsd')) appendExclude(excludeFile, '.gsd/');
-if (backlogOn && !isIgnored(primary, 'backlog')) appendExclude(excludeFile, 'backlog/');
 
 // 5. orca.yaml.
 const orcaPath = path.join(primary, 'orca.yaml');
-let orcaListsBacklog = false;
 if (!fs.existsSync(orcaPath)) {
-  fs.writeFileSync(orcaPath, backlogOn ? ORCA_YAML_BACKLOG : ORCA_YAML_GSD);
+  fs.writeFileSync(orcaPath, ORCA_YAML_GSD);
   actions.push('created orca.yaml');
-  orcaListsBacklog = backlogOn;
 } else {
-  let orcaText = fs.readFileSync(orcaPath, 'utf8');
-  if (backlogOn && orcaText === ORCA_YAML_GSD) {
-    fs.writeFileSync(orcaPath, ORCA_YAML_BACKLOG);
-    orcaText = ORCA_YAML_BACKLOG;
-    actions.push('added backlog to orca.yaml');
-  }
-  orcaListsBacklog = listsDir(orcaText, 'backlog');
+  const orcaText = fs.readFileSync(orcaPath, 'utf8');
   if (!listsDir(orcaText, '.gsd')) {
     console.error(
       `gsd-setup: warning: ${orcaPath} does not list .gsd as a shared directory, so new Orca workspaces will not share it. It was not modified. Add these lines:\n` +
         ADD_LINES('.gsd'),
-    );
-  }
-  if (backlogOn && !orcaListsBacklog && isPrimary) {
-    console.error(
-      `gsd-setup: warning: ${orcaPath} does not list backlog as a shared directory, so new Orca workspaces will not share it. It was not modified. Add these lines:\n` +
-        ADD_LINES('backlog'),
     );
   }
 }
@@ -194,16 +160,6 @@ function linkShared(name, target) {
 
 if (!isPrimary) {
   linkShared('.gsd', primaryGsd);
-  if (backlogOn) {
-    if (!orcaListsBacklog) {
-      for (const a of actions) process.stdout.write(`gsd-setup: ${a}\n`);
-      fail(
-        `${orcaPath} does not list backlog as a shared directory, and Orca would not remove a link it does not know about when this workspace is removed, so backlog was not linked. Add these lines, then re-run this script:\n` +
-          ADD_LINES('backlog'),
-      );
-    }
-    linkShared('backlog', primaryBacklog);
-  }
 }
 
 // 7. Output.
