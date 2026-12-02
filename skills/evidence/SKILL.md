@@ -29,7 +29,7 @@ Then skip, and record the reason, when:
 
 Run this procedure twice: once for "before", once for "after".
 
-1. **Folder.** Before: `git worktree add <scratch dir>/before <base-branch>`. After: the current checkout at `HEAD`.
+1. **Folder.** Before: `git worktree add --detach <scratch dir>/before <base-branch>`. After: the current checkout at `HEAD`.
 2. **Check the port is free.** Request `app url` once. If anything answers, stop this side as a capture failure with the reason "something already answers at <app url>" (a running dev server, or a "before" server that survived its stop).
 3. **Start the app.** In that folder, run `start` as a tracked background process (Claude Code: Bash with `run_in_background`; Codex: a background process whose ID you keep). Never detach it with `&`, `nohup`, or `start`.
 4. **Wait.** Poll `app url` until it answers, for about 3 minutes at most.
