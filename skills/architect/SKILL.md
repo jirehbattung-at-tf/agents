@@ -130,7 +130,7 @@ An RFC is a design document the team reviews before any spec exists. Skip Phase 
 5. **Draft the RFC** at `.gsd/proposals/<slug>.md` and present it by the Phase 3 presentation routes. Its approval is the alignment. Nothing else is written to `.gsd/<slug>/` and no branch is created until the user approves, as in Phase 3.
 6. **On approval,** by the `RFC location`:
    - **`repo <folder>`:** run Phase 1 step 6 and then Phase 4 (including its step 4, opening the coordinator), with these differences:
-     - The branch description is `rfc-<slug>` under the **Branch naming** convention (default `chore/rfc-<slug>`).
+     - When Phase 1 step 6 creates the branch, its description is `rfc-<slug>` under the **Branch naming** convention (default `chore/rfc-<slug>`). A fresh branch that step 6 reuses keeps its own name.
      - Write the approved RFC to `.gsd/<slug>/rfc.md`.
      - The spec's Description is the RFC's Summary. Its Protected Behaviors are exactly `None - this work changes no behavior`, and it has `Skills: none`, `Evidence: none`, and `PR strategy: single`.
      - The plan has one task: copy `.gsd/<slug>/rfc.md` verbatim to `<folder>/<slug>.md`, verified by `git diff --no-index .gsd/<slug>/rfc.md <folder>/<slug>.md` printing nothing.
