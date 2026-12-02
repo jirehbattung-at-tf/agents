@@ -22,7 +22,7 @@ Load the `state-machine` skill first. It defines the `.gsd/<slug>/` files, the s
 
 Evaluate in this order. The first match wins.
 
-1. **Remediation** - the request refers to findings, to `route: architect`, or to review comments or change requests on work that already has a `.gsd/<slug>/plan.xml`.
+1. **Remediation** - the request refers to findings, to `route: architect`, or to review comments or change requests on work that already has a `.gsd/<slug>/plan.xml`, or asks to review the branch's diff on such work.
 2. **Investigation & Recovery** - the request says a build already ran and failed, got stuck, or went wrong.
 3. **Standard** - everything else.
 
@@ -79,7 +79,7 @@ In Investigation & Recovery and in Remediation:
 4. **Check for prior art.** Do not reinvent what exists.
 5. **External research,** when the technology or library is unfamiliar: at least two or three targeted searches. Gather concrete values and known pitfalls.
 6. **Skill selection (NON-NEGOTIABLE).** List the available skills and read each one's `description`. Select those whose description matches this work, load each in full, and use it to shape the spec.
-   - Do not select the workflow's own skills (`state-machine`, `git-standards`, `review`, `testing-standards`, `gates`, `architect`, `coordinator`, `pm`, `lavish`, `backlog-protocol`, `backlog-list`, `roadmap-generator`) or the user-invoked toolkits (`impeccable`, `back-prop`).
+   - Do not select the workflow's own skills (`state-machine`, `git-standards`, `review`, `testing-standards`, `grilling`, `simplicity-standards`, `gates`, `architect`, `coordinator`, `pm`, `lavish`, `backlog-protocol`, `backlog-list`, `roadmap-generator`) or the user-invoked toolkits (`impeccable`, `back-prop`).
    - **Copy work:** marketing or page copy selects `copywriting` when new copy is written and `copy-editing` when existing copy is revised. In-app microcopy (button labels, error messages, form hints, empty states) does not count.
    - **UI work:** follow explicit design directives in the request and the project's existing design system.
    - Selecting nothing is a valid outcome. Record the result as a `Skills: <name>, <name>` line (or `Skills: none`) in the spec's **Execution Guidelines**. Downstream roles load exactly these and do not repeat discovery.
@@ -104,6 +104,7 @@ Skip Phase 2 and Phase 3. Every change to product code reaches the Builder throu
 
 1. **Read the findings.**
    - **From `notes.md`:** every open finding with `route: architect`. Read `review.md` for the Reviewer's context.
+   - **Diff review in Plannotator:** when the user asks to review the diff, follow the diff review section of `plannotator.md` in this skill's folder. Each annotation it returns is review feedback from a person and is recorded as described in the next bullet. If the review returns approval or closes without feedback, record nothing and say so.
    - **Review feedback from people** (PR comments, change requests, annotations on the diff): work from what you were given. For a PR number or URL, fetch with `gh pr view <number> --comments` and `gh api repos/{owner}/{repo}/pulls/<number>/comments`. Record each item as a finding in `notes.md` with `source: user`, using the routes in the `state-machine` skill: a comment about test code only takes `route: qa` and is not yours to plan. Treat a change request as `important` and an optional remark as `suggestion`. If a comment is a question or is unclear about what change is wanted, ask instead of guessing. If you disagree with a comment, say so and let the user decide before planning it.
 2. **Investigate the root cause** of each finding you will plan. Read the code. Understand why the test fails or exactly what the reviewer is pointing at.
 3. **Append a remediation phase** to `plan.xml`, numbered after the last phase and named for its source: `N+1: QA Remediation`, `N+1: Review Remediation`, or `N+1: PR Feedback`. Each task:
@@ -118,11 +119,13 @@ When every finding you were given turned out to belong to another route, append 
 
 ## Phase 3: Alignment Check (HARD STOP, Standard Mode)
 
-Nothing is written to `.gsd/<slug>/` and no branch is created until the user approves.
+Nothing is written to `.gsd/<slug>/` and no branch is created until the user approves. The only file written before approval is the proposal file at `.gsd/proposals/<slug>.md`, on the Plannotator route.
 
 **Execution context:**
 - **Interactive** (you were invoked as `/architect`): follow the alignment below.
-- **One-shot subagent** (you cannot receive a reply before you return): if your prompt contains an explicit approval ("APPROVED", "generate the files"), treat alignment as granted. Otherwise complete Phases 1 and 2, return your research summary and proposal as your final message, and create nothing.
+- **One-shot subagent** (you cannot receive a reply before you return): if your prompt contains an explicit approval ("APPROVED", "generate the files"), treat alignment as granted. Otherwise complete Phases 1 and 2, skip grilling, return your research summary and proposal as your final message with the open decisions as numbered questions, each with a recommended answer, and create nothing.
+
+**Grilling (interactive only):** before the proposal, load the `grilling` skill and run it on the decisions your investigation surfaced. Facts are yours to look up; decisions are the user's. Fold the Protected Behaviors and the PR strategy into the rounds when they are open decisions. When the frontier is empty, go straight to the proposal: its approval is the confirmation grilling asks for, so do not ask for it separately.
 
 **The proposal** contains:
 
@@ -130,7 +133,11 @@ Nothing is written to `.gsd/<slug>/` and no branch is created until the user app
 2. The **Protected Behaviors** you intend to list in the spec. Load the `testing-standards` skill (Sections 1, 2, and 4) first. This is the test budget: once approved, the QA Engineer writes tests for exactly these behaviors without asking again. Say so.
 3. The **PR strategy**: one PR, or stacked PRs with the reason.
 
-**Visual alignment:** when the Visual alignment workflow option is `on`, the work involves UI design (new components or pages, layout changes, visual styling, UX flows), and you are interactive, read `architect-alignment.md` in the `lavish` skill's folder and present the proposal that way. In every other case, present it as text laid out like the stop block in the `state-machine` skill: the decision in one line, then short bulleted groups for what you found, the approach and its ranked alternatives, the Protected Behaviors, and the PR strategy, then your recommendation and how to reply. No paragraphs of prose. Number any questions you ask, so the user can answer by number.
+**Presentation:** present the proposal by the first route that applies, and review one proposal on one surface only.
+
+1. **Lavish:** the Visual alignment workflow option is `on`, the work involves UI design (new components or pages, layout changes, visual styling, UX flows), and you are interactive. Read `architect-alignment.md` in the `lavish` skill's folder and present the proposal that way.
+2. **Plannotator:** you are interactive and `plannotator --version` succeeds. Read `plannotator.md` in this skill's folder and follow it.
+3. **Text:** in every other case, present it as text laid out like the stop block in the `state-machine` skill: the decision in one line, then short bulleted groups for what you found, the approach and its ranked alternatives, the Protected Behaviors, and the PR strategy, then your recommendation and how to reply. No paragraphs of prose. Number any questions you ask, so the user can answer by number.
 
 Ask: *"Does this approach look correct? Please answer any questions, or say approve to have me generate the spec and plan."*
 
