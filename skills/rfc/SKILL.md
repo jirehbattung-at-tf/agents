@@ -15,7 +15,6 @@ An RFC is a design document that the team reviews before any spec exists. It is 
 
 - Author: <name>
 - Date: <YYYY-MM-DD>
-- Status: Draft
 - Ticket: <ClickUp or GitHub reference, or none>
 
 ## Summary

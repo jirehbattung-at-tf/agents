@@ -40,7 +40,7 @@ The user has an approved RFC, given as a repo path (read the file) or a ClickUp 
 
 1. Read the whole RFC. The Proposal and the Rollout drive the stories, and the Rollout order drives the dependencies.
 2. Keep the RFC's link or path, so each ticket can point back to it.
-3. If the RFC's Status is not approved, or its open questions are still unresolved, say so and ask whether to continue.
+3. If its Risks and open questions section still lists unresolved questions, say so and ask whether to continue.
 
 ## Phase 2: Decomposition
 
