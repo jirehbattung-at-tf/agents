@@ -47,7 +47,7 @@ function isIgnored(primary, relPath) {
 function samePath(a, b) {
   const norm = (p) => {
     let r;
-    try { r = fs.realpathSync(p); } catch { r = path.resolve(p); }
+    try { r = fs.realpathSync.native(p); } catch { r = path.resolve(p); }
     return process.platform === 'win32' ? r.toLowerCase() : r;
   };
   return norm(a) === norm(b);

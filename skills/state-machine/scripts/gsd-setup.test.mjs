@@ -83,7 +83,7 @@ test('from a linked worktree, sets up the primary checkout and links the worktre
   assert.equal(fs.readFileSync(path.join(primary, 'orca.yaml'), 'utf8'), EXPECTED_ORCA_YAML);
   assert.equal(fs.existsSync(path.join(wt, 'orca.yaml')), false);
   assert.ok(fs.lstatSync(path.join(wt, '.gsd')).isSymbolicLink());
-  assert.equal(fs.realpathSync(path.join(wt, '.gsd')), fs.realpathSync(primaryGsd));
+  assert.equal(fs.realpathSync.native(path.join(wt, '.gsd')), fs.realpathSync.native(primaryGsd));
   fs.writeFileSync(path.join(wt, '.gsd', 'status.md'), 'stage: qa\n');
   assert.equal(fs.readFileSync(path.join(primaryGsd, 'status.md'), 'utf8'), 'stage: qa\n');
   // The exclusions live in the shared git dir, so both checkouts are clean.
@@ -139,7 +139,7 @@ test('a second run in the primary and in a worktree changes nothing', () => {
   assert.equal(lines.filter((l) => l === 'orca.yaml').length, 1);
   assert.equal(fs.readFileSync(path.join(primary, 'orca.yaml'), 'utf8'), orcaBefore);
   assert.ok(fs.lstatSync(path.join(wt, '.gsd')).isSymbolicLink());
-  assert.equal(fs.realpathSync(path.join(wt, '.gsd')), fs.realpathSync(path.join(primary, '.gsd')));
+  assert.equal(fs.realpathSync.native(path.join(wt, '.gsd')), fs.realpathSync.native(path.join(primary, '.gsd')));
 });
 
 // Regression F1: a `.gsd/` pattern matches only directories, and git treats a
