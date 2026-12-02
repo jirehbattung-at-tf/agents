@@ -22,6 +22,7 @@ Git already records what changed. These files record only what git cannot: what 
     notes.md                  decisions, deviations, findings, test ledger
     review.md                 the Reviewer's last self review
     pr.md                     the PR draft awaiting ship approval
+    rfc.md                    the approved RFC (RFC Mode, `repo` location)
   peer-reviews/<slug>.md      Reviewer output for another developer's PR
   proposals/<slug>.md         the Architect's proposal under review, before approval
 ```
@@ -55,7 +56,7 @@ Never stage or commit anything under `.gsd/`.
 
 - **Merge-only:** add new patterns, stack details, and discoveries. Never delete or overwrite what is there.
 - **Four sections reflect the present, not history, and are updated in place** when the user gives new or corrected information:
-  - `## Conventions` - base branch, branch naming, commit format, PR template, ticket reference, protected files, other team rules.
+  - `## Conventions` - base branch, branch naming, commit format, PR template, ticket reference, protected files, other team rules. Two entries are optional and asked by the role that first needs them: `RFC location` (`repo <folder>` or `clickup-doc <space or folder>`, asked by the Architect) and `ClickUp list` (`<name> (<id>)`, asked by the PM).
   - `## Commands` - the exact commands the gates and the evidence capture use, one per line:
     ```markdown
     ## Commands
