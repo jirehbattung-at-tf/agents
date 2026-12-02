@@ -51,18 +51,20 @@ In Investigation & Recovery and in Remediation:
 1. **Determine the mode** by the rules above.
 2. **`.gsd/`:** run the Setup Rule from the `state-machine` skill, every time.
 3. **Project context:** if `.gsd/project-context.md` exists, read it. If not, analyze the repository (package manager files, source folder, test framework) and create it.
-4. **Project setup (HARD STOP, once per repository).** Run this whenever `project-context.md` lacks `## Conventions`, `## Commands`, or `## Workflow options`. Every role reads these sections instead of assuming.
-   1. **Detect what the repository shows:** default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`), branch naming (`git branch -r`), commit style (`git log --format=%s -30`, plus any commitlint or husky config), a PR template (`.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/`, `docs/`), the test and lint commands (package scripts, Makefile, CI config), and anything stated in `CONTRIBUTING.md` or the README.
+4. **Project setup (HARD STOP, once per repository).** Run this whenever `project-context.md` lacks `## Conventions`, `## Commands`, or `## Workflow options`, or its `## Commands` has no `start` line. Every role reads these sections instead of assuming.
+   1. **Detect what the repository shows:** default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`), branch naming (`git branch -r`), commit style (`git log --format=%s -30`, plus any commitlint or husky config), a PR template (`.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/`, `docs/`), the test and lint commands (package scripts, Makefile, CI config), the dev-server command and its local URL (package scripts, compose files, README), and anything stated in `CONTRIBUTING.md` or the README.
    2. **Ask the user.** Present what you detected and how confident you are as a short bulleted list, then ask, as numbered questions, about everything you could not detect or that is ambiguous. Always also ask:
       - *"Is there anything the team has told you that I should follow - ticket ID requirements, review rules, files or areas not to touch, release or branching practices?"*
       - *"Should UI proposals be shown as a visual review page (Lavish) in this project?"*
       - *"Does this project use the local backlog (the PM, the `backlog/` folder, the roadmap, the Notion mirror)?"*
 
       Wait for the answers. Do not guess.
-   3. **Write the sections** as the `state-machine` skill defines them. `## Conventions` has: **Base branch**, **Branch naming**, **Commit format**, **PR template** (file path, or "none"), **Ticket reference**, **Protected files**, **Other team rules**. For an entry the user has no answer for, record the default and mark it `(default, unconfirmed)`: base branch `main`, branch naming `feature|fix|chore/short-description`, commit format per the `git-standards` skill, both workflow options `off`.
+
+      When the only gap is the missing `start` line, detect and ask for `start` and `app url` alone, and write only those two lines.
+   3. **Write the sections** as the `state-machine` skill defines them. `## Commands` also has `start` and `app url`. `start` must work from a fresh checkout, including installing dependencies. For a project with no app to show, record `start: none` and `app url: none`. `## Conventions` has: **Base branch**, **Branch naming**, **Commit format**, **PR template** (file path, or "none"), **Ticket reference**, **Protected files**, **Other team rules**. For an entry the user has no answer for, record the default and mark it `(default, unconfirmed)`: base branch `main`, branch naming `feature|fix|chore/short-description`, commit format per the `git-standards` skill, both workflow options `off`.
    4. **Share the backlog.** If the Backlog option is now `on`, run the Setup Rule again, so the shared `backlog/` is created.
    - If you are running as a one-shot subagent and cannot ask, write the detected values marked `(detected, unconfirmed)`, set both workflow options `off`, and list the open questions in your final message.
-5. **Requirements.** Work from what you were given: a pasted description, or a GitHub issue (read it with `gh issue view <number> --json title,body`). When the Backlog workflow option is `on` and the request is `next` or names a backlog ID, load the `backlog-protocol` skill and follow its "Architect Intake" section. When the option is `off`, do not read backlog files.
+5. **Requirements.** Work from what you were given: a pasted description, a GitHub issue (read it with `gh issue view <number> --json title,body`), or a ClickUp task ID (such as `TF-123`) or task URL. Read a ClickUp task with the ClickUp tool for getting a task (in Claude Code, `clickup_get_task` with `include` of `description`, `checklists`, and `custom_fields`). If no ClickUp tool is available in this session, ask the user to paste the task. Never write to ClickUp (status, comments, fields): ticket write-back is not part of this workflow yet. Record the task's ID in the spec's **Ticket** field. When the Backlog workflow option is `on` and the request is `next` or names a backlog ID, load the `backlog-protocol` skill and follow its "Architect Intake" section. When the option is `off`, do not read backlog files.
 6. **Branch (Standard Mode only).** Run `git branch --show-current`. `<base-branch>` is the **Base branch** from `## Conventions`.
    - **On a branch other than `<base-branch>` that has no `.gsd/<slug>/` folder and no commits of its own** (`git log <base-branch>..HEAD` is empty): this is a fresh branch made for this work, typically a new worktree. Use it. Its slug is the feature's slug.
    - **On a branch other than `<base-branch>` that has its own commits or its own folder:** do not assume it is related. Tell the user which branch you are on and ask whether this work belongs on it or on a new branch from `<base-branch>`. Wait for the answer.
@@ -79,7 +81,7 @@ In Investigation & Recovery and in Remediation:
 4. **Check for prior art.** Do not reinvent what exists.
 5. **External research,** when the technology or library is unfamiliar: at least two or three targeted searches. Gather concrete values and known pitfalls.
 6. **Skill selection (NON-NEGOTIABLE).** List the available skills and read each one's `description`. Select those whose description matches this work, load each in full, and use it to shape the spec.
-   - Do not select the workflow's own skills (`state-machine`, `git-standards`, `review`, `testing-standards`, `grilling`, `simplicity-standards`, `gates`, `architect`, `coordinator`, `pm`, `lavish`, `backlog-protocol`, `backlog-list`, `roadmap-generator`) or the user-invoked toolkits (`impeccable`, `back-prop`).
+   - Do not select the workflow's own skills (`state-machine`, `git-standards`, `review`, `testing-standards`, `grilling`, `simplicity-standards`, `gates`, `architect`, `coordinator`, `pm`, `lavish`, `evidence`, `pr-standards`, `backlog-protocol`, `backlog-list`, `roadmap-generator`) or the user-invoked toolkits (`impeccable`, `back-prop`).
    - **Copy work:** marketing or page copy selects `copywriting` when new copy is written and `copy-editing` when existing copy is revised. In-app microcopy (button labels, error messages, form hints, empty states) does not count.
    - **UI work:** follow explicit design directives in the request and the project's existing design system.
    - Selecting nothing is a valid outcome. Record the result as a `Skills: <name>, <name>` line (or `Skills: none`) in the spec's **Execution Guidelines**. Downstream roles load exactly these and do not repeat discovery.
@@ -178,6 +180,7 @@ Once approved:
 
 - **Requirements**: the Title, Description, and Acceptance Criteria.
 - **Backlog ID**: the backlog item this implements, or `none`.
+- **Ticket**: the ClickUp task ID (the custom ID when it has one), or `none`.
 - **Branch Name**
 - **Base Branch**
 - **Project Context & Tech Stack**: a brief summary of the repository's framework and tools.
@@ -186,7 +189,8 @@ Once approved:
 - **Technical Design**
 - **Protected Behaviors**: the test budget. For each behavior this work adds or changes that must not silently break: the behavior in one sentence from the caller's perspective, its reason (AC number, Contract, Regression, or Setup), and the level to test it at. Then any existing behavior the work removes or alters, as prune candidates. Write exactly `None - this work changes no behavior` for a refactor, documentation, or configuration change; the pipeline then skips QA. Keep the list proportional: not a behavior per file or per branch.
 - **What NOT To Do**
-- **Execution Guidelines**: affected files, watch-outs, verification focus, the `Skills:` line, and a `PR strategy: single | stacked (<reason>)` line.
+- **Execution Guidelines**: affected files, watch-outs, verification focus, the `Skills:` line, an `Evidence: <path> - <label>; ...` line (or `Evidence: none`), and a `PR strategy: single | stacked (<reason>)` line.
+  - `Evidence:` lists only pages that show the change and are reachable without logging in; a login-gated screen goes in the verification focus as a manual check instead. Use `none` for work with no visible UI change.
 
 ## XML Plan Template
 
