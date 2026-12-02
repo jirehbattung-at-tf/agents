@@ -32,8 +32,9 @@ Run this procedure twice: once for "before", once for "after".
 3. **Wait.** Poll `app url` until it answers, for about 3 minutes at most.
 4. **Screenshot each page:**
    ```bash
-   docker run --rm --add-host=host.docker.internal:host-gateway -v "<abs evidence dir>:/out" mcr.microsoft.com/playwright:v1.65.2-noble npx -y playwright@1.65.2 screenshot --full-page --viewport-size=1280,800 "<app url with its host replaced by host.docker.internal><path>" /out/<side>-<label>.png
+   MSYS_NO_PATHCONV=1 docker run --rm --add-host=host.docker.internal:host-gateway -v "<abs evidence dir>:/out" mcr.microsoft.com/playwright:v1.65.2-noble npx -y playwright@1.65.2 screenshot --full-page --viewport-size=1280,800 "<app url with its host replaced by host.docker.internal><path>" /out/<side>-<label>.png
    ```
+   The `MSYS_NO_PATHCONV=1` prefix stops Git Bash rewriting the container path `/out/...` into a Windows path, which would leave the mount empty. It is harmless in other POSIX shells, and is dropped when the command is run from PowerShell.
    `<side>` is `before` or `after`. `<abs evidence dir>` is the absolute path of `.gsd/<slug>/evidence/`, so the files land at `.gsd/<slug>/evidence/<side>-<label>.png`.
 5. **Clean up.** Stop the process you started. For "before", run `git worktree remove --force` on the worktree.
 
