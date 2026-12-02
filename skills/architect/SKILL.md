@@ -51,7 +51,7 @@ In Investigation & Recovery and in Remediation:
 1. **Determine the mode** by the rules above.
 2. **`.gsd/`:** run the Setup Rule from the `state-machine` skill, every time.
 3. **Project context:** if `.gsd/project-context.md` exists, read it. If not, analyze the repository (package manager files, source folder, test framework) and create it.
-4. **Project setup (HARD STOP, once per repository).** Run this whenever `project-context.md` lacks `## Conventions`, `## Commands`, or `## Workflow options`. Every role reads these sections instead of assuming.
+4. **Project setup (HARD STOP, once per repository).** Run this whenever `project-context.md` lacks `## Conventions`, `## Commands`, or `## Workflow options`, or its `## Commands` has no `start` line. Every role reads these sections instead of assuming.
    1. **Detect what the repository shows:** default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`), branch naming (`git branch -r`), commit style (`git log --format=%s -30`, plus any commitlint or husky config), a PR template (`.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/`, `docs/`), the test and lint commands (package scripts, Makefile, CI config), the dev-server command and its local URL (package scripts, compose files, README), and anything stated in `CONTRIBUTING.md` or the README.
    2. **Ask the user.** Present what you detected and how confident you are as a short bulleted list, then ask, as numbered questions, about everything you could not detect or that is ambiguous. Always also ask:
       - *"Is there anything the team has told you that I should follow - ticket ID requirements, review rules, files or areas not to touch, release or branching practices?"*
@@ -60,7 +60,7 @@ In Investigation & Recovery and in Remediation:
 
       Wait for the answers. Do not guess.
 
-      When `project-context.md` already has `## Commands` but no `start` line, ask for `start` and `app url` once, the same way.
+      When the only gap is the missing `start` line, detect and ask for `start` and `app url` alone, and write only those two lines.
    3. **Write the sections** as the `state-machine` skill defines them. `## Commands` also has `start` and `app url`. `start` must work from a fresh checkout, including installing dependencies. For a project with no app to show, record `start: none` and `app url: none`. `## Conventions` has: **Base branch**, **Branch naming**, **Commit format**, **PR template** (file path, or "none"), **Ticket reference**, **Protected files**, **Other team rules**. For an entry the user has no answer for, record the default and mark it `(default, unconfirmed)`: base branch `main`, branch naming `feature|fix|chore/short-description`, commit format per the `git-standards` skill, both workflow options `off`.
    4. **Share the backlog.** If the Backlog option is now `on`, run the Setup Rule again, so the shared `backlog/` is created.
    - If you are running as a one-shot subagent and cannot ask, write the detected values marked `(detected, unconfirmed)`, set both workflow options `off`, and list the open questions in your final message.
