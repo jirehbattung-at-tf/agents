@@ -36,7 +36,7 @@ Before reading or writing `.gsd/` for the first time in a run, run this from the
 node "${CLAUDE_SKILL_DIR}/scripts/gsd-setup.mjs"
 ```
 
-It creates `.gsd/`, git-excludes it, sets up Orca's shared `.gsd` (`orca.yaml`, and the link from a linked worktree), and, when the Backlog workflow option in `project-context.md` is `on`, does the same for the shared `backlog/`. It is safe to run every time. A role never creates `backlog/` itself: only this script does, in the primary checkout. If it exits non-zero, stop and show the user its message. If it warns about `orca.yaml`, pass the warning on to the user.
+It creates `.gsd/`, git-excludes it, sets up Orca's shared `.gsd` (`orca.yaml`, and the link from a linked worktree). It is safe to run every time. If it exits non-zero, stop and show the user its message. If it warns about `orca.yaml`, pass the warning on to the user.
 
 If `${CLAUDE_SKILL_DIR}` is not substituted in your environment, the script is at `scripts/gsd-setup.mjs` inside this skill's folder.
 
@@ -69,7 +69,6 @@ Never stage or commit anything under `.gsd/`.
     ```markdown
     ## Workflow options
     - Visual alignment (Lavish): on | off
-    - Backlog (PM, backlog folder, roadmap, Notion): on | off
     ```
     When an option is `off` or the section is missing, do not read the skills or files that option covers.
   - `## Role runtimes` (optional) - which tool runs each role by default, `claude` or `codex`, one line per role key (`architect`, `coordinator`, `builder`, `qa`, `reviewer`, `integrator`):
