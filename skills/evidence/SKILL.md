@@ -12,7 +12,9 @@ Evidence never gates shipping. A failure is reported, never raised as a finding 
 
 ## When It Runs
 
-Skip, and record the reason, when:
+First, delete `.gsd/<slug>/evidence/` if it exists, so the folder only ever holds files from this run.
+
+Then skip, and record the reason, when:
 
 - the spec's `Evidence:` line is `none` or missing;
 - `## Commands` in `.gsd/project-context.md` has `start: none`, or has no `start` or `app url` line.
@@ -46,7 +48,7 @@ The image tag and the `playwright@` CLI version must match. Update them together
 Failure means Docker is not running, `start` exits, the URL never answers, something already answers at the URL before `start`, or a screenshot fails.
 
 - Clean up whatever you started.
-- Keep a screenshot only if both its before and after files exist.
+- Delete any screenshot whose before or after file is missing.
 - Record a one-line reason.
 - Raise no finding and no stop.
 
