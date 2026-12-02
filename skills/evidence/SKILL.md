@@ -27,7 +27,9 @@ Then skip, and record the reason, when:
 
 ## Capture One Side
 
-Run this procedure twice: once for "before", once for "after".
+Install the browser once, before the "before" side: `npx -y playwright@1.65.2 install chromium`. It goes to the user's Playwright cache, never the project, and is a no-op once installed. A failure is a capture failure.
+
+Then run this procedure twice: once for "before", once for "after".
 
 1. **Folder.** Before: `git worktree add --detach <scratch dir>/before <base-branch>`. After: the current checkout at `HEAD`.
 2. **Check the port is free.** Request `app url` once. If anything answers, stop this side as a capture failure with the reason "something already answers at <app url>" (a running dev server, or a "before" server that survived its stop).
@@ -35,17 +37,16 @@ Run this procedure twice: once for "before", once for "after".
 4. **Wait.** Poll `app url` until it answers, for about 3 minutes at most.
 5. **Screenshot each page:**
    ```bash
-   MSYS_NO_PATHCONV=1 docker run --rm --add-host=host.docker.internal:host-gateway -v "<abs evidence dir>:/out" mcr.microsoft.com/playwright:v1.65.2-noble npx -y playwright@1.65.2 screenshot --full-page --viewport-size=1280,800 "<app url with its host replaced by host.docker.internal><path>" /out/<side>-<label>.png
+   npx -y playwright@1.65.2 screenshot --full-page --viewport-size=1280,800 "<app url><path>" "<abs evidence dir>/<side>-<label>.png"
    ```
-   The `MSYS_NO_PATHCONV=1` prefix stops Git Bash rewriting the container path `/out/...` into a Windows path, which would leave the mount empty. It is harmless in other POSIX shells, and is dropped when the command is run from PowerShell.
    `<side>` is `before` or `after`. `<abs evidence dir>` is the absolute path of `.gsd/<slug>/evidence/`, so the files land at `.gsd/<slug>/evidence/<side>-<label>.png`.
 6. **Clean up.** Stop the process you started. For "before", run `git worktree remove --force` on the worktree.
 
-The image tag and the `playwright@` CLI version must match. Update them together.
+The `playwright@` version in the install and screenshot commands must match. Update them together.
 
 ## On Failure
 
-Failure means Docker is not running, `start` exits, the URL never answers, something already answers at the URL before `start`, or a screenshot fails.
+Failure means the browser install fails, `start` exits, the URL never answers, something already answers at the URL before `start`, or a screenshot fails.
 
 - Clean up whatever you started.
 - Delete any screenshot whose before or after file is missing.
