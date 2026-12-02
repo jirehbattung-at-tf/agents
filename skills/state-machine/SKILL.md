@@ -23,6 +23,7 @@ Git already records what changed. These files record only what git cannot: what 
     review.md                 the Reviewer's last self review
     pr.md                     the PR draft awaiting ship approval
   peer-reviews/<slug>.md      Reviewer output for another developer's PR
+  proposals/<slug>.md         the Architect's proposal under review, before approval
 ```
 
 Each feature has its own folder. Folders coexist, so several features can be in progress at once. Finished features stay where they are.
