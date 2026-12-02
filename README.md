@@ -18,12 +18,12 @@ The repository can live at any path. It is installed into the tools that use it 
 
 | Role | Invoke | What it does | Edits |
 |---|---|---|---|
-| **Architect** | `/architect` | Researches the codebase, proposes an approach, and after you approve, writes the spec and the plan. Also plans every fix that needs a design decision. | `.gsd/` only |
+| **Architect** | `/architect` | Researches the codebase, proposes an approach, and after you approve, writes the spec and the plan. Accepts a ClickUp task ID or URL as the ticket. Also plans every fix that needs a design decision. | `.gsd/` only |
 | **Coordinator** | `/coordinator` | Runs the plan through the roles below and brings you in only at a stop. It routes; it never writes content or answers for you. | Status lines only |
 | **Builder** | run by the coordinator | Implements the plan's tasks, one atomic commit each. Builds only what was planned. | Source code |
 | **QA Engineer** | run by the coordinator | Writes the smallest set of tests that protects what the feature changed. Never edits source. | Tests only |
 | **Reviewer** | run by the coordinator, or `/reviewer` | Reviews the finished branch against its spec. Also reviews another developer's PR against its ticket. | Review files only |
-| **Integrator** | run by the coordinator | Runs the gates, drafts the PR, and after you approve, pushes and opens it. | The PR draft only |
+| **Integrator** | run by the coordinator | Runs the gates, drafts the PR with before and after screenshots, and after you approve, pushes and opens it. | The PR draft only |
 | **PM** (optional) | `/pm` | Turns a PRD or rough idea into prioritized backlog items. Only for projects that use the local backlog. | `backlog/` |
 
 `/builder`, `/qa`, and `/integrator` also exist for running a single role by hand.
@@ -112,6 +112,8 @@ Git records what changed. These files record only what git cannot: what was appr
 | `testing-standards` | What earns a test, what never does, how strong a test must be, and how tests are pruned and judged. |
 | `review` | The code quality review the Reviewer applies. Also usable on demand. |
 | `git-standards` | Commit message format and the no-AI-attribution rule. |
+| `evidence` | Before and after screenshots of the pages a feature changes, for the PR. Loaded by the Integrator. |
+| `pr-standards` | The PR title and description format. Loaded by the Integrator. |
 
 ### Per-project options
 
@@ -151,6 +153,7 @@ Check each tool first with its version command, and install only what is missing
 | GitHub CLI (`gh`) | The Integrator (opening PRs), the Reviewer (reading PRs), and tickets given as GitHub issues | `winget install GitHub.cli` | `brew install gh` | `gh --version` |
 | Codex CLI | Running roles in Codex instead of Claude Code (optional, see **Claude or Codex per role**) | `npm install -g @openai/codex` | `npm install -g @openai/codex` | `codex --version` |
 | Orca | Running each role in its own pane of the ticket's tab (see step 5) | [Download the installer](https://orca.dev/download) | `brew install --cask stablyai/orca/orca` | Open the app |
+| Docker | Before and after screenshots in PRs (optional; the PR ships without them) | `winget install Docker.DockerDesktop` | `brew install --cask docker` | `docker --version` |
 | Plannotator | Reviewing the Architect's proposals and the branch diff in the browser (optional; falls back to text) | `$env:PLANNOTATOR_MINIMAL = "1"; irm https://plannotator.ai/install.ps1 \| iex` | `curl -fsSL https://plannotator.ai/install.sh \| bash -s -- --minimal` | `plannotator --version` |
 
 Homebrew itself is installed from [brew.sh](https://brew.sh). Open a new terminal after installing a tool so it is on the `PATH`.
@@ -222,6 +225,7 @@ For sharing `.gsd/` between workspaces, see **Runtimes > Orca** below.
 
 - **Impeccable design hooks:** in a project where you use `/impeccable`, run `impeccable hooks on`. It writes the hooks itself.
 - **Plannotator sharing off:** set `PLANNOTATOR_SHARE=disabled` as a user environment variable, so no proposal or diff is ever uploaded for sharing. On Windows run `setx PLANNOTATOR_SHARE disabled`. On macOS add `export PLANNOTATOR_SHARE=disabled` to `~/.zshrc`.
+- **ClickUp tickets:** in Claude Code, connect the ClickUp connector at claude.ai. In Codex, add ClickUp's remote MCP server `https://mcp.clickup.com/mcp` and sign in to it (see `codex mcp --help`). Without it, paste the task text to the Architect.
 - **Notion backlog mirror:** only for allowlisted personal projects. Follow `skills/backlog-protocol/scripts/notion-sync/README.md`. Run `npm install` in that folder once per machine. On macOS, set `NOTION_TOKEN` in your shell profile (for example `export NOTION_TOKEN=...` in `~/.zshrc`) instead of a Windows user variable. A failed sync never blocks anything.
 
 ### 7. Verify
