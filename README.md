@@ -149,11 +149,10 @@ Check each tool first with its version command, and install only what is missing
 |---|---|---|---|---|
 | Claude Code | Everything | `winget install Anthropic.ClaudeCode` | `brew install --cask claude-code` | `claude --version` |
 | `git` | Everything | `winget install --id Git.Git -e --source winget` | `brew install git` | `git --version` |
-| Node.js 22+ | The install script, the gates script, and the optional Lavish and Notion pieces | `winget install OpenJS.NodeJS.LTS` | `brew install node` | `node --version` |
+| Node.js 22+ | The install script, the gates script, PR screenshots, and the optional Lavish and Notion pieces | `winget install OpenJS.NodeJS.LTS` | `brew install node` | `node --version` |
 | GitHub CLI (`gh`) | The Integrator (opening PRs), the Reviewer (reading PRs), and tickets given as GitHub issues | `winget install GitHub.cli` | `brew install gh` | `gh --version` |
 | Codex CLI | Running roles in Codex instead of Claude Code (optional, see **Claude or Codex per role**) | `npm install -g @openai/codex` | `npm install -g @openai/codex` | `codex --version` |
 | Orca | Running each role in its own pane of the ticket's tab (see step 5) | [Download the installer](https://orca.dev/download) | `brew install --cask stablyai/orca/orca` | Open the app |
-| Docker | Before and after screenshots in PRs (optional; the PR ships without them) | `winget install Docker.DockerDesktop` | `brew install --cask docker` | `docker --version` |
 | Plannotator | Reviewing the Architect's proposals and the branch diff in the browser (optional; falls back to text) | `$env:PLANNOTATOR_MINIMAL = "1"; irm https://plannotator.ai/install.ps1 \| iex` | `curl -fsSL https://plannotator.ai/install.sh \| bash -s -- --minimal` | `plannotator --version` |
 
 Homebrew itself is installed from [brew.sh](https://brew.sh). Open a new terminal after installing a tool so it is on the `PATH`.
