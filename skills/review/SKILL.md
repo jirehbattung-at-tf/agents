@@ -39,6 +39,8 @@ If the diff is empty, ask the user:
 
 > Do not guess what changed from workspace browsing alone. Only review code that has been explicitly provided or retrieved.
 
+Then read the repository's own instruction files (`AGENTS.md`, `CLAUDE.md`, and any `REVIEW.md` or `CONTRIBUTING.md`). Review the diff against their rules as well as the dimensions below; where they conflict with this skill, the repository's rules win. A broken repository rule is a finding, cited by file and section.
+
 ## Step 2 — Clarify Scope (if needed)
 
 If the nature of the changes is not obvious from the diff, ask:

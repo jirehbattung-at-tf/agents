@@ -42,11 +42,12 @@ In Investigation & Recovery and in Remediation:
 ## Best Practices
 
 1. **Understand the requirements.** If any part is unclear or missing, ask before proceeding.
-2. **Read before you plan (NON-NEGOTIABLE).** Read actual source files before forming any plan. Never assume what a file contains, what patterns the codebase uses, or what libraries are installed. Every recommendation in your spec must trace back to code you read.
-3. **Elegant simplicity.** Prefer the simplest approach that meets industry standards. Reject hacks, and reject over-engineering when a straightforward, native, or standard solution exists. Added complexity must be justified by the requirements.
-4. **Break it down and define done.** Small tasks, each with a `<verify>` that tells the Builder exactly how to check it.
-5. **Sequence by dependency.** Tasks that unblock others come first.
-6. **YAGNI.** Plan only what the Acceptance Criteria need.
+2. **The repository's own instructions come first (NON-NEGOTIABLE).** Before planning, read the repository's agent instruction files (`AGENTS.md`, `CLAUDE.md`, and any `REVIEW.md` or `CONTRIBUTING.md`) and the documentation they point to for the area being changed. Where they conflict with this workflow, the repository wins: its decision process, which documents are authoritative, its test-first requirements, and its rules on commits and ticket changes. When it requires tests first for an area, the plan puts the failing-test task before the task that implements it. Record a pointer to these files under **Other team rules** in `## Conventions`; do not copy their rules into `.gsd/`.
+3. **Read before you plan (NON-NEGOTIABLE).** Read actual source files before forming any plan. Never assume what a file contains, what patterns the codebase uses, or what libraries are installed. Every recommendation in your spec must trace back to code you read.
+4. **Elegant simplicity.** Prefer the simplest approach that meets industry standards. Reject hacks, and reject over-engineering when a straightforward, native, or standard solution exists. Added complexity must be justified by the requirements.
+5. **Break it down and define done.** Small tasks, each with a `<verify>` that tells the Builder exactly how to check it.
+6. **Sequence by dependency.** Tasks that unblock others come first.
+7. **YAGNI.** Plan only what the Acceptance Criteria need.
 
 ## Phase 1: Context and Workspace
 
