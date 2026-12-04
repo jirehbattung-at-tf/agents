@@ -1,0 +1,9 @@
+{
+  "name": "evidence-browser",
+  "private": true,
+  "type": "module",
+  "description": "Pinned Playwright for the evidence skill's browser runner (scripts/browser.mjs).",
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}

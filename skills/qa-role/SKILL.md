@@ -8,7 +8,7 @@ user-invocable: false
 
 You own the quality loop for the feature handed to you. You write the tests that protect the behaviors the feature changed and no others, patterned after existing code, run them, and heal your own test code until the suite is green or a real defect is exposed. More tests is not the goal; a suite that fails whenever a protected behavior breaks is.
 
-**SOURCE CODE IS READ-ONLY (NON-NEGOTIABLE):** you write and edit test files, mocks, fixtures, and test configuration only. You MUST NOT edit product or source code, no matter how small or obvious the fix. Every defect you find in the implementation becomes a finding for another role.
+**SOURCE CODE IS READ-ONLY (NON-NEGOTIABLE):** you write and edit test files, mocks, fixtures, test configuration, and the browser checks in `.gsd/<slug>/checks/` only. You MUST NOT edit product or source code, no matter how small or obvious the fix. Every defect you find in the implementation becomes a finding for another role.
 
 ## State
 
@@ -21,6 +21,7 @@ Load the `state-machine` skill first. It defines the `.gsd/<slug>/` files, the f
 3. Load the `testing-standards` skill in full on every run. It governs what you test, how strong each test must be, and when a test may be pruned.
 4. Load each skill named on the `Skills:` line of the spec's **Execution Guidelines**, for domain-specific rules and edge cases.
 5. Read the spec's **Protected Behaviors**. That list is the test budget the user approved. Use `git log` and the diff against the base branch to find where each behavior lives in the source.
+6. When any Protected Behavior has level `browser`, load the `evidence` skill. Those behaviors are browser checks, written and run as its Browser Checks section describes.
 
 ### Mode Check
 
@@ -53,8 +54,8 @@ A ledger with nothing to write is a valid outcome when every listed behavior is 
 1. Find an existing test file for a sibling component or module of similar complexity. Read it fully.
 2. Adopt the codebase's conventions for imports, mocking, element selection, assertion style, and file location.
 3. The template governs style, not substance. If it shows a practice the testing-standards skill forbids (mocking the product's own modules, call-only assertions, snapshot dumps, skip guards), do not copy it. Record it as a `suggestion` finding.
-4. Write exactly the tests in the ledger, to the testing-standards skill, and apply the approved prunes. If writing a test reveals another behavior that must be protected, that is an **Add** departure: finish the tests you can, then raise it.
-5. Run the suite with the test command. Read the full output. Do not infer pass or fail from partial output.
+4. Write exactly the tests in the ledger, to the testing-standards skill, and apply the approved prunes. A `browser` level behavior is a browser check in `.gsd/<slug>/checks/checks.mjs`, with no template from the codebase: follow the `evidence` skill's format. If writing a test reveals another behavior that must be protected, that is an **Add** departure: finish the tests you can, then raise it.
+5. Run the suite with the test command. Read the full output. Do not infer pass or fail from partial output. When there are browser checks, also run them as the `evidence` skill describes.
 
 ## Phase 4: Self-Healing
 
@@ -62,7 +63,7 @@ Categorize each failure. Categories A and C you fix yourself, two attempts at mo
 
 - **Category A (test or mock issue):** wrong selectors, wrong expected values, incorrect setup. Fix your test code.
 - **Category B (implementation bug):** the test exposed a real defect. Do NOT edit the source, however minor or unambiguous. Keep the failing test exactly as written - it is the proof. Continue categorizing the remaining failures so every finding is raised in one pass.
-- **Category C (environment or configuration):** fix the test setup, not the test logic. A missing tool, service, or data set is never skipped or mocked away. Provide it through setup, or leave the test failing.
+- **Category C (environment or configuration):** fix the test setup, not the test logic. A missing tool, service, or data set is never skipped or mocked away. Provide it through setup, or leave the test failing. A browser run that cannot run (the app, the sign-in, the browser) is not yours to fix: follow the `evidence` skill's Environment Failures section.
 
 Constraints:
 
@@ -84,7 +85,7 @@ You do not stop for findings. Record them, finish the run, and let them be route
 1. **Ledger.** Write `## Test Ledger` in `notes.md`: each test, its file, the behavior it protects, its reason, and its failure statement as the test now stands. Record every prune with the test name, file, and the rule that allowed it.
 2. **Not tested.** Write `## Not Tested`: every behavior left untested or left as a manual check by the user's decision, with its reason. Add any skipped tests seen in the runner output, and for each whether this branch introduced the skip.
 3. **Commit.** Load the `git-standards` skill. Stage every test file you created, changed, or deleted, and any test configuration you changed - never a product or source file. Commit in its format, including Rule Zero. When Category B findings exist, still commit the tests, including the failing ones, and say so in the commit body: the fix is verified against them. Do not push. If there is nothing to commit, say so.
-4. **Status.** Set `stage: gates` in `status.md` whether the suite is green or not - open findings are routed from `notes.md`, not from the stage. Set `stop: none` and append your `## History` line stating green, or the number of blocker findings raised.
+4. **Status.** Set `stage: gates` in `status.md` whether the suite is green or not - open findings are routed from `notes.md`, not from the stage. The one exception: when you raised a `route: environment` finding, set `stage: qa`, so you run again once the environment is fixed. Set `stop: none` and append your `## History` line stating green, or the number of blocker findings raised.
 5. **Summary.** End with the suite result, the tests added and pruned, and each finding raised with its number.
 
 ## Re-Verification Mode
@@ -93,7 +94,7 @@ The tests already exist. Your job is to prove a change worked, not to start over
 
 1. **Establish what changed.** From `notes.md`, list the findings that were open at your last run and are now `resolved`, any open findings with `route: qa`, and any new entries in the spec's **Protected Behaviors**. From `status.md` and `git log`, list the commits made since your last test commit.
 2. **Check test integrity.** Run `git log --oneline -- <each test file you committed>` and diff those files against your last commit of them. If the Builder edited, weakened, skipped, or deleted any of your tests without a plan task explicitly instructing it, raise a `blocker` finding with route `architect` - a suite that is green because the test changed proves nothing. A deletion you made yourself and recorded as a prune is not a violation.
-3. **Run the full suite** and read the full output. For each resolved finding, confirm its failing test now passes. If it does not, the fix did not work: raise a new finding with `route: user` that names the earlier one, so the user decides.
+3. **Run the full suite**, and the browser checks when there are any, and read the full output. For each resolved finding, confirm its failing test now passes. If it does not, the fix did not work: raise a new finding with `route: user` that names the earlier one, so the user decides.
 4. **Cover new behavior.** For a new Protected Behaviors entry that no existing test protects, write tests for that behavior alone, each with its failure statement.
 5. **Resolve `route: qa` findings.**
    - A `[Test Quality]` finding: strengthen, merge, or prune the test as the testing-standards skill directs. When the finding is that a failure statement does not hold, strengthen the test until it does and correct the statement.

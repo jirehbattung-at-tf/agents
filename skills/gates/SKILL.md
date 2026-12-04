@@ -67,6 +67,6 @@ Add `--json` for a machine-readable result.
   `test` and `lint` failures have no location, so they are never honored or escalated: each failing run without an open finding for that check writes a new one.
 - **Exit 2:** the script was called wrongly (missing `--base`, or a base branch that does not exist). Fix the call.
 
-Warnings never block. A protected-file warning for a file the plan explicitly called for needs no action. Every other warning is listed in the PR description under "Sensitive Files Changed" or mentioned to the user.
+Warnings never block. A protected-file warning for a file the plan explicitly called for needs no action. Every other warning is listed in the PR description under "Notes for reviewers" or mentioned to the user.
 
 The script does not fix anything, and neither do you on its behalf. Findings are resolved by the role their route names.

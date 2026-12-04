@@ -46,15 +46,16 @@ Repeat until a row tells you to wait or to finish. After each role ends, re-read
 |---|---|---|
 | 1 | `stop` is not `none` | Show `stop_detail` verbatim. Wait for the user. Pass the answer verbatim, in the `Resume` instruction, to a fresh instance of the role that raised the stop |
 | 2 | An open finding has `route: user` | Show that finding verbatim. Wait. Then record exactly what the user decided on its `status` line (`accepted by user`, or `resolved (<commit hash>)` when the user fixed it themselves and a re-run of the gates confirms it), or change its `route` to the one the user chose. Nothing else |
-| 3 | An open blocker or important finding has `route: architect` | Architect, Remediation Mode. It ends on a `remediation-approval` stop (row 1) |
-| 4 | An open blocker or important finding has `route: direct` | Builder, instruction "fix direct findings" |
-| 5 | An open blocker or important finding has `route: qa` | QA Engineer. It enters Re-Verification Mode by itself |
-| 6 | `stage: build` | Builder, instruction "build" |
-| 7 | `stage: qa` | QA Engineer |
-| 8 | `stage: gates` | Run the gates yourself, as the `gates` skill describes, with `--notes`. If they pass, set `stage: review`. If they fail, the findings are now in `notes.md`: leave `stage` as it is. Add a `## History` line either way |
-| 9 | `stage: review` | Reviewer, self mode |
-| 10 | `stage: ship` | Integrator. Run 1 ends on a `ship-approval` stop (row 1). After the user approves, the Integrator's run 2 ships |
-| 11 | `stage: done` | Report the PR URL from `## History` and finish |
+| 3 | An open blocker finding has `route: environment` | Environment fixer (see Starting the Environment Fixer). Tell the user in one line which finding it fixes, from its title. The role that raised the finding set its own stage, so it runs again after the fix |
+| 4 | An open blocker or important finding has `route: architect` | Architect, Remediation Mode. It ends on a `remediation-approval` stop (row 1) |
+| 5 | An open blocker or important finding has `route: direct` | Builder, instruction "fix direct findings" |
+| 6 | An open blocker or important finding has `route: qa` | QA Engineer. It enters Re-Verification Mode by itself |
+| 7 | `stage: build` | Builder, instruction "build" |
+| 8 | `stage: qa` | QA Engineer |
+| 9 | `stage: gates` | Run the gates yourself, as the `gates` skill describes, with `--notes`. If they pass, set `stage: review`. If they fail, the findings are now in `notes.md`: leave `stage` as it is. Add a `## History` line either way |
+| 10 | `stage: review` | Reviewer, self mode |
+| 11 | `stage: ship` | Integrator. Run 1 ends on a `ship-approval` stop (row 1). After the user approves, the Integrator's run 2 ships |
+| 12 | `stage: done` | Report the PR URL from `## History` and finish |
 
 Notes on the loop:
 
@@ -76,13 +77,21 @@ State: .gsd/<slug>/
 
 | Role | Instruction |
 |---|---|
-| Builder, row 6 | `Build the unticked tasks.` |
-| Builder, row 4 | `Fix the open blocker and important findings with route: direct.` |
+| Builder, row 7 | `Build the unticked tasks.` |
+| Builder, row 5 | `Fix the open blocker and important findings with route: direct.` |
 | QA Engineer | `Run QA for this feature.` |
 | Reviewer | `Self mode. Review this feature.` |
 | Integrator, run 1 | `Run 1.` |
-| Architect, row 3 | `Remediation Mode. Plan the open findings with route: architect.` |
+| Architect, row 4 | `Remediation Mode. Plan the open findings with route: architect.` |
+| Environment fixer, row 3 | `Fix the open findings with route: environment.` |
 | Any role, after a stop | `Resume. The user's answer to your <stop type> stop: "<the answer, verbatim>"` |
+
+## Starting the Environment Fixer
+
+The environment fixer is not a role of its own: it is an agent that follows the "Fixing the Environment" section of the `evidence` skill. It always runs in Claude. Its prompt is the fixed shape with this first line added: `Load the evidence skill and follow its Fixing the Environment section.`
+
+- **Claude Code:** the Agent tool with the `general-purpose` agent type.
+- **Orca:** a pane as in Starting a role, with `--name Fixer`, sending the prompt as plain text instead of a `/<command>`.
 
 ## Talking to the User
 

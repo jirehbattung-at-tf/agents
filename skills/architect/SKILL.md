@@ -133,7 +133,7 @@ An RFC is a design document the team reviews before any spec exists. Skip Phase 
    - **`repo <folder>`:** run Phase 1 step 6 and then Phase 4 (including its step 4, opening the coordinator), with these differences:
      - When Phase 1 step 6 creates the branch, its description is `rfc-<slug>` under the **Branch naming** convention (default `chore/rfc-<slug>`). A fresh branch that step 6 reuses keeps its own name.
      - Write the approved RFC to `.gsd/<slug>/rfc.md`.
-     - The spec's Description is the RFC's Summary. Its Protected Behaviors are exactly `None - this work changes no behavior`, and it has `Skills: none`, `Evidence: none`, and `PR strategy: single`.
+     - The spec's Description is the RFC's Summary. Its Protected Behaviors are exactly `None - this work changes no behavior`, and it has `Skills: none`, `Evidence: none`, `Recordings: none`, and `PR strategy: single`.
      - The plan has one task: copy `.gsd/<slug>/rfc.md` verbatim to `<folder>/<slug>.md`, verified by `git diff --no-index .gsd/<slug>/rfc.md <folder>/<slug>.md` printing nothing.
    - **`clickup-doc <space or folder>`:** publish the RFC as the `rfc` skill says, give the user the Doc URL, and end. No branch, no feature folder, and no coordinator. If there is no ClickUp tool in the session, ask the user to switch `RFC location` to `repo`.
 
@@ -206,10 +206,12 @@ Once approved:
 - **Executive Summary**
 - **Background & Research**
 - **Technical Design**
-- **Protected Behaviors**: the test budget. For each behavior this work adds or changes that must not silently break: the behavior in one sentence from the caller's perspective, its reason (AC number, Contract, Regression, or Setup), and the level to test it at. Then any existing behavior the work removes or alters, as prune candidates. Write exactly `None - this work changes no behavior` for a refactor, documentation, or configuration change; the pipeline then skips QA. Keep the list proportional: not a behavior per file or per branch.
+- **Protected Behaviors**: the test budget. For each behavior this work adds or changes that must not silently break: the behavior in one sentence from the caller's perspective, its reason (AC number, Contract, Regression, or Setup), and the level to test it at. A UI behavior that only a browser can show (sorting, filtering, a download, layout at a width) takes level `browser`: the QA Engineer checks it signed in, against this branch's app, with the `evidence` skill. Then any existing behavior the work removes or alters, as prune candidates. Write exactly `None - this work changes no behavior` for a refactor, documentation, or configuration change; the pipeline then skips QA. Keep the list proportional: not a behavior per file or per branch.
 - **What NOT To Do**
-- **Execution Guidelines**: affected files, watch-outs, verification focus, the `Skills:` line, an `Evidence: <path> - <label>; ...` line (or `Evidence: none`), and a `PR strategy: single | stacked (<reason>)` line.
-  - `Evidence:` lists only pages that show the change and are reachable without logging in; a login-gated screen goes in the verification focus as a manual check instead. Use `none` for work with no visible UI change.
+- **Execution Guidelines**: affected files, watch-outs, verification focus, the `Skills:` line, an `Evidence: <path> - <label> [@<width>,<width>]; ...` line (or `Evidence: none`), a `Recordings: <flow>; ...` line (or `Recordings: none`), and a `PR strategy: single | stacked (<reason>)` line.
+  - `Evidence:` lists the pages that show the change, signed in when they need it. Widths default to 1280; add more when the layout changes with the width. Use `none` only for work with no visible UI change.
+  - `Recordings:` lists the flows whose motion a screenshot cannot show (an animation, a multi-step interaction), each as the page, the steps, and the width. The user records them by hand.
+  - When `Evidence:` is not `none` or a behavior has level `browser`, and `## Commands` has no `auth state` line: ask the user how they sign in to the app locally. Record `auth state` (`.gsd/auth-state.json`, or `none`) and a `## Local sign-in` section, and write the sign-in script at `.gsd/sign-in.mjs`, as the `evidence` skill defines them.
 
 ## XML Plan Template
 

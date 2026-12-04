@@ -21,9 +21,9 @@ The repository can live at any path. It is installed into the tools that use it 
 | **Architect** | `/architect` | Researches the codebase, proposes an approach, and after you approve, writes the spec and the plan. Accepts a ClickUp task ID or URL as the ticket. Writes RFCs for team review, as a PR or a ClickUp Doc. Also plans every fix that needs a design decision. | `.gsd/`, and RFC Docs in ClickUp |
 | **Coordinator** | `/coordinator` | Runs the plan through the roles below and brings you in only at a stop. It routes; it never writes content or answers for you. | Status lines only |
 | **Builder** | run by the coordinator | Implements the plan's tasks, one atomic commit each. Builds only what was planned. | Source code |
-| **QA Engineer** | run by the coordinator | Writes the smallest set of tests that protects what the feature changed. Never edits source. | Tests only |
+| **QA Engineer** | run by the coordinator | Writes the smallest set of tests that protects what the feature changed, and checks UI behavior signed in, in a real browser. Never edits source. | Tests and browser checks |
 | **Reviewer** | run by the coordinator, or `/reviewer` | Reviews the finished branch against its spec. Also reviews another developer's PR against its ticket. | Review files only |
-| **Integrator** | run by the coordinator | Runs the gates, drafts the PR with before and after screenshots, and after you approve, pushes and opens it. | The PR draft only |
+| **Integrator** | run by the coordinator | Runs the gates, captures before and after screenshots signed in, drafts the PR, and after you approve, pushes and opens it. | The PR draft only |
 | **PM** | `/pm` | Turns a PRD, rough idea, or approved RFC into prioritized ClickUp tickets. | ClickUp tasks |
 
 `/builder`, `/qa`, and `/integrator` also exist for running a single role by hand.
@@ -112,8 +112,8 @@ Git records what changed. These files record only what git cannot: what was appr
 | `testing-standards` | What earns a test, what never does, how strong a test must be, and how tests are pruned and judged. |
 | `review` | The code quality review the Reviewer applies. Also usable on demand. |
 | `git-standards` | Commit message format and the no-AI-attribution rule. |
-| `evidence` | Before and after screenshots of the pages a feature changes, for the PR. Loaded by the Integrator. |
-| `pr-standards` | The PR title and description format. Loaded by the Integrator. |
+| `evidence` | Runs the app in a signed-in headless browser: before and after screenshots for the PR (Integrator), browser checks of UI behavior (QA Engineer), and the environment fixer the coordinator starts when a browser run cannot run. A change with a visible UI does not ship without its screenshots. |
+| `pr-standards` | The PR title and description format: Summary, Changes, How to Test, and Notes for reviewers when needed. Loaded by the Integrator. |
 | `rfc` | The RFC template and where an RFC is published (a PR in the repo or a ClickUp Doc). Loaded by the Architect in RFC Mode. |
 
 ### Per-project options
@@ -220,13 +220,25 @@ Run the script once per tool you use: the Claude install and the Codex install a
 
 For sharing `.gsd/` between workspaces, see **Runtimes > Orca** below.
 
-### 6. Optional
+### 6. Browser for evidence
+
+The `evidence` skill runs a pinned Playwright from its own folder. Once per machine, after the install:
+
+```bash
+cd skills/evidence
+npm install
+npx playwright install chromium
+```
+
+Per project, the Architect asks once how you sign in to the app locally, and records it in `.gsd/project-context.md` (`auth state` and `## Local sign-in`) with a sign-in script in `.gsd/`. When a session expires, the environment fixer signs in again with that script.
+
+### 7. Optional
 
 - **Impeccable design hooks:** in a project where you use `/impeccable`, run `impeccable hooks on`. It writes the hooks itself.
 - **Plannotator sharing off:** set `PLANNOTATOR_SHARE=disabled` as a user environment variable, so no proposal or diff is ever uploaded for sharing. On Windows run `setx PLANNOTATOR_SHARE disabled`. On macOS add `export PLANNOTATOR_SHARE=disabled` to `~/.zshrc`.
 - **ClickUp tickets:** in Claude Code, connect the ClickUp connector at claude.ai. In Codex, add ClickUp's remote MCP server `https://mcp.clickup.com/mcp` and sign in to it (see `codex mcp --help`). The PM uses it to create tickets, and the Architect uses it to publish RFC Docs. Without it, paste the task text to the Architect, and the PM prints its tickets as text.
 
-### 7. Verify
+### 8. Verify
 
 1. `node scripts/install.mjs --dry-run` reports `0 would link` and every setting `already-set`. A setting reported as `differs` is not an error: the existing value was kept, so tell the user which one.
 2. After a Codex install, `node scripts/install.mjs --provider codex --dry-run` reports `0 would link`.
@@ -234,7 +246,7 @@ For sharing `.gsd/` between workspaces, see **Runtimes > Orca** below.
 4. Start a new Claude Code session in any project and type `/`. You should see `/architect`, `/coordinator`, `/pm`, `/builder`, `/qa`, `/integrator`, and `/reviewer`. If they are missing, read what the dry run reports.
 5. Inside Orca, the Orca status line shows in a Claude Code terminal.
 
-### 8. What does not carry over
+### 9. What does not carry over
 
 Out of scope for this repository, so expect to rebuild or skip them:
 
