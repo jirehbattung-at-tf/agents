@@ -10,7 +10,7 @@ The format of a PR title and description. The Integrator loads this skill when d
 
 ## Precedence
 
-- A project PR template (named in `## Conventions`, or `.github/pull_request_template.md` or `.github/PULL_REQUEST_TEMPLATE/`) defines the body. Fill every section of it instead of the layout below.
+- A project PR template (named in `## Conventions`, or `.github/pull_request_template.md` or `.github/PULL_REQUEST_TEMPLATE/`) is kept: its lines and checkboxes go first, each answered in one short clause, and any section it requires is filled. The sections below follow it.
 - The **Ticket reference** convention in `## Conventions` defines the title.
 - This skill applies to whatever neither defines.
 - Rule Zero of the `git-standards` skill always applies: no AI attribution and no session link in the title or body.
@@ -24,16 +24,37 @@ Default, unconfirmed: in effect until the team confirms or replaces it through t
 
 The subject is in imperative mood, has no trailing period, and the whole title is at most 72 characters including the prefix.
 
-## Body for Agent Readers
+## Body
 
-Short labelled sections, bullets not prose, each fact once, exact file paths and commands. Drop a section with nothing to say. In order:
+Short, bullets not prose, each fact once, exact file paths and commands. Every PR has the first three sections, in this order.
 
-1. **Summary:** 1 to 3 bullets on what changed.
-2. **Why:** the problem or ticket, with the ticket ID or link.
-3. **Changes:** grouped by area, with file paths.
-4. **How to verify:** exact commands, then manual steps.
-5. **Evidence:** the before and after pairs, each as `![before - <label>](./evidence/before-<label>.png)` and `![after - <label>](./evidence/after-<label>.png)`, or `Evidence: not captured - <reason>`. Drop it when evidence was skipped as not applicable.
-6. **Known Improvements:** the suggestions in `review.md` and any `suggestion` findings in `notes.md`.
-7. **Sensitive Files Changed:** each `protected-file` gate warning, unless the plan called for that file.
-8. **Manual checks:** from `## Not Tested` in `notes.md`, including login-gated screens.
-9. **Deviations:** from `## Deviations` in `notes.md`.
+### Summary
+
+- Why this was done, in one sentence or 1 to 3 bullets, with the ticket as a link (`[TF-123](<url>)`) when the spec's **Ticket** is not `none`.
+- For a change with a visible UI, the screenshots from the `evidence` skill. Each page's 1280 pair is shown inline as `![before - <label>](./evidence/before-<label>-1280.png)` and `![after - <label>](./evidence/after-<label>-1280.png)`. Its other widths go in a `<details><summary><label> at other widths</summary>...</details>` block.
+- For each flow on the spec's `Recordings:` line, `Recording: to be added - <flow>`, which the user replaces with the recording.
+
+### Changes
+
+What changed, grouped by area, with file paths. Under the area it belongs to:
+
+- for changes touching authorization, data exposure, or money: who can do what, and how it is enforced;
+- supporting edits outside the main change, docs included;
+- any departure from the plan, with its reason.
+
+### How to Test
+
+What was run and what it proved. Never write that something was not checked in a browser: a check that could not run blocks the PR instead.
+
+- The exact commands run and their results.
+- Each browser check from `.gsd/<slug>/checks/results.json`: the check's name, `passed`, and its screenshot as `![<name>](./checks/check-<name>.png)`.
+- Anything from `## Not Tested` in `notes.md`, with its reason.
+
+### Notes for reviewers
+
+Only when there is something to say:
+
+- questions for the team;
+- approvals needed, including each `protected-file` gate warning unless the plan called for that file;
+- merge order or rollout steps (migrations, a needed rebase);
+- the suggestions in `review.md` and `suggestion` findings in `notes.md` that were not fixed.

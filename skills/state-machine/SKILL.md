@@ -22,6 +22,8 @@ Git already records what changed. These files record only what git cannot: what 
     notes.md                  decisions, deviations, findings, test ledger
     review.md                 the Reviewer's last self review
     pr.md                     the PR draft awaiting ship approval
+    checks/                   the QA Engineer's browser checks and their results (never committed)
+    evidence/                 the Integrator's before and after screenshots
     rfc.md                    the approved RFC (RFC Mode, `repo` location)
   peer-reviews/<slug>.md      Reviewer output for another developer's PR
   proposals/<slug>.md         the Architect's proposal under review, before approval
@@ -57,15 +59,17 @@ Never stage or commit anything under `.gsd/`.
 - **Merge-only:** add new patterns, stack details, and discoveries. Never delete or overwrite what is there.
 - **Four sections reflect the present, not history, and are updated in place** when the user gives new or corrected information:
   - `## Conventions` - base branch, branch naming, commit format, PR template, ticket reference, protected files, other team rules. Two entries are optional and asked by the role that first needs them: `RFC location` (`repo <folder>` or `clickup-doc <space or folder>`, asked by the Architect) and `ClickUp list` (`<name> (<id>)`, asked by the PM).
-  - `## Commands` - the exact commands the gates and the evidence capture use, one per line:
+  - `## Commands` - the exact commands the gates and the `evidence` skill use, one per line:
     ```markdown
     ## Commands
     - test: <command>
     - lint: <command>
     - start: <command>
     - app url: <url>
+    - auth state: <file under .gsd/, or none>
     ```
-    `start` starts the app from a fresh checkout, including installing dependencies. `app url` is where it answers locally. Write `none` for a command the project does not have.
+    `start` starts the app from a fresh checkout, including installing dependencies. `app url` is where it answers locally. `auth state` is the saved browser session the `evidence` skill signs in with, or `none` when the app needs no sign-in. Write `none` for a command the project does not have.
+  - `## Local sign-in` (only when `auth state` is not `none`) - how the `evidence` skill signs in locally: `script` (the sign-in script under `.gsd/`), `sign-in path` (where the app redirects when signed out), and any local setup step the sign-in depends on.
   - `## Workflow options` - which optional parts of the workflow this project uses:
     ```markdown
     ## Workflow options
@@ -123,7 +127,7 @@ Rules:
 |---|---|---|
 | `## Decisions` | Architect | The approach chosen, trade-offs, and findings deliberately not planned |
 | `## Deviations` | Builder | Where the build departed from the plan, and why |
-| `## Findings` | QA Engineer, Reviewer, gates script, and the Architect for review feedback from people | One entry per finding, in the format of Section 8 |
+| `## Findings` | QA Engineer, Reviewer, gates script, Integrator (environment failures), and the Architect for review feedback from people | One entry per finding, in the format of Section 8 |
 | `## Test Ledger` | QA Engineer | Each test, the behavior it protects, its reason, and its failure statement |
 | `## Not Tested` | QA Engineer | Behaviors deliberately not tested or left as manual checks, with reasons |
 
@@ -135,12 +139,12 @@ Every problem one role raises for another is a finding in `notes.md`:
 
 ```markdown
 ### F<n> - <one-line title>
-- source: builder | qa | reviewer | gates | user
+- source: builder | qa | reviewer | gates | integrator | user
 - severity: blocker | important | suggestion
-- route: direct | architect | qa | user | none
+- route: direct | architect | qa | environment | user | none
 - where: <file>:<line>
 - proof: <failing test name, gate check name, or none>
-- status: open | planned (<task id>) | resolved (<commit hash>) | resolved (answered, no change) | accepted by user
+- status: open | planned (<task id>) | resolved (<commit hash>) | resolved (answered, no change) | resolved (environment) | accepted by user
 - detail: <what is wrong, expected versus actual>
 ```
 
@@ -151,12 +155,13 @@ Every problem one role raises for another is a finding in `notes.md`:
 Whoever raises a finding sets its `route`. Apply these rules in order and take the first that matches:
 
 1. **`user`** - AI attribution in the branch's commit history (no role rewrites history), or a finding that repeats an earlier one which was already resolved or answered.
-2. **`qa`** - the finding concerns test code only: a `[Test Quality]` finding, a skip this branch introduced, or a protected behavior with no test.
-3. **`direct`** - all three of these hold:
+2. **`environment`** - a browser run of the `evidence` skill could not run because of the local environment: the app did not start or answer, the session is missing or expired, or the browser is not installed. Fixed by the environment fixer, never by changing the work.
+3. **`qa`** - the finding concerns test code only: a `[Test Quality]` finding, a skip this branch introduced, or a protected behavior with no test.
+4. **`direct`** - all three of these hold:
    - it names the exact location or locations to change (a lint failure names them in its output);
    - fixing it adds or changes no protected behavior;
    - a failing test or a gate check already proves it, or it is the removal of a `[Debug Leftover]`.
-4. **`architect`** - everything else.
+5. **`architect`** - everything else.
 
 The Builder re-checks the three `direct` conditions before acting on such a finding. If any does not hold, it leaves the finding unfixed, changes its `route` to `architect`, and ends its run without a stop; the coordinator's loop then sends it to the Architect.
 

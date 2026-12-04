@@ -1,62 +1,129 @@
 ---
 name: evidence
-description: 'Captures before and after screenshots of the pages a feature changes, for the PR. Loaded by the Integrator.'
+description: 'Runs the local app in a signed-in headless browser: before and after screenshots for the PR (Integrator), browser checks of UI behavior (QA Engineer), and fixing the local environment when a browser run cannot run (environment fixer).'
 user-invocable: false
 ---
 
 # Evidence
 
-Before and after screenshots of the pages a feature changes, attached to the new PR. The Integrator loads this skill in Run 1, after the gates pass.
+Everything that needs the app running in a real browser goes through this skill:
 
-Evidence never gates shipping. A failure is reported, never raised as a finding or a stop.
+- **Page evidence:** before and after screenshots of the pages a feature changes, for the PR. Run by the Integrator.
+- **Browser checks:** UI behaviors checked in the browser against this branch's app. Run by the QA Engineer.
+- **Fixing the environment:** making a failed browser run possible again. Run by the environment fixer that the coordinator starts.
 
-## When It Runs
+Screenshots are required for a change with a visible UI. A run that cannot capture or check what it was asked to is never skipped and never shipped around: it becomes an `environment` finding (see Environment Failures).
 
-First, delete `.gsd/<slug>/evidence/` if it exists, so the folder only ever holds files from this run.
+## Setup (once per machine)
 
-Then skip, and record the reason, when:
+In this skill's folder (`${CLAUDE_SKILL_DIR}`; if it is not substituted, the folder holding this file), run `npm install` and then `npx playwright install chromium`. A missing `node_modules` or browser is an environment failure.
 
-- the spec's `Evidence:` line is `none` or missing;
-- `## Commands` in `.gsd/project-context.md` has `start: none`, or has no `start` or `app url` line.
+## Project Inputs
 
-## Inputs
+From `.gsd/project-context.md`:
 
-- The spec's `Evidence:` line, one entry per page as `<path> - <label>`. Each label becomes a kebab-case file name.
-- `start` and `app url` from `## Commands`.
-- The base branch from `## Conventions`.
+- `## Commands`:
+  - `start`, the command that starts the app from a fresh checkout;
+  - `app url`, where it answers;
+  - `auth state`, the saved browser session (a file under `.gsd/`, so it is never committed), or `none` when the app needs no sign-in.
+- `## Local sign-in`, when `auth state` is not `none`:
+  - `script`: the project's sign-in script, under `.gsd/`. Its default export is `async ({ page, baseURL }) => void`, and it leaves `page` signed in. It reads any secret it needs from the project's local env files at run time and never prints it.
+  - `sign-in path`: the path the app redirects to when the session is missing or expired, for example `/login`.
+  - any other line: a local setup step the sign-in depends on, run by the environment fixer.
 
-## Capture One Side
+Missing `auth state` for an app that has pages to show is an environment failure.
 
-Install the browser once, before the "before" side: `npx -y playwright@1.65.2 install chromium`. It goes to the user's Playwright cache, never the project, and is a no-op once installed. A failure is a capture failure.
+## The Runner
 
-Then run this procedure twice: once for "before", once for "after".
+`${CLAUDE_SKILL_DIR}/scripts/browser.mjs` drives a headless Chromium with the pinned Playwright. Pass `--storage <auth state> --sign-in-path <sign-in path>` on every run except `sign-in`. Leave both out when `auth state` is `none`.
 
-1. **Folder.** Before: `git worktree add --detach <scratch dir>/before <base-branch>`. After: the current checkout at `HEAD`.
-2. **Check the port is free.** Request `app url` once. If anything answers, stop this side as a capture failure with the reason "something already answers at <app url>" (a running dev server, or a "before" server that survived its stop).
-3. **Start the app.** In that folder, run `start` as a tracked background process (Claude Code: Bash with `run_in_background`; Codex: a background process whose ID you keep). Never detach it with `&`, `nohup`, or `start`.
-4. **Wait.** Poll `app url` until it answers, for about 3 minutes at most.
-5. **Screenshot each page:**
-   ```bash
-   npx -y playwright@1.65.2 screenshot --full-page --viewport-size=1280,800 "<app url><path>" "<abs evidence dir>/<side>-<label>.png"
-   ```
-   `<side>` is `before` or `after`. `<abs evidence dir>` is the absolute path of `.gsd/<slug>/evidence/`, so the files land at `.gsd/<slug>/evidence/<side>-<label>.png`.
-6. **Clean up.** Stop the process you started. For "before", run `git worktree remove --force` on the worktree.
+| Mode | Command | Does |
+|---|---|---|
+| `sign-in` | `node browser.mjs sign-in --base-url <app url> --script <script> --save-storage <auth state>` | Runs the sign-in script and saves the session |
+| `session` | `node browser.mjs session --base-url <app url> ...` | Confirms the app answers and the session signs in |
+| `pages` | `node browser.mjs pages --base-url <app url> ... --out <dir> --side before\|after --pages '<json>'` | Full-page screenshot of each page at each width, as `<side>-<label>-<width>.png` |
+| `checks` | `node browser.mjs checks --base-url <app url> ... --out <dir> --script <checks file>` | Runs each check, screenshots its end state as `check-<name>.png`, writes `results.json` |
 
-The `playwright@` version in the install and screenshot commands must match. Update them together.
+`--pages` is a JSON array of `{ "path": "/x", "label": "x", "widths": [1280, 390] }`, and the width defaults to 1280.
 
-## On Failure
+Exit codes: `0` done, `1` a check failed, `2` bad call (fix the call), `3` environment (the app did not answer, there is no saved session, or the session expired).
 
-Failure means the browser install fails, `start` exits, the URL never answers, something already answers at the URL before `start`, or a screenshot fails.
+From Git Bash, set `MSYS_NO_PATHCONV=1` first, or Git Bash rewrites `--sign-in-path /login` into a Windows path and an expired session goes unnoticed.
 
-- Clean up whatever you started.
-- Delete any screenshot whose before or after file is missing.
-- Record a one-line reason.
-- Raise no finding and no stop.
+## Running the App
 
-## Output to the Integrator
+1. **Free the port.** If anything answers at `app url`, stop the process listening on its port, even the user's own dev server. On Windows: `netstat -ano | findstr :<port>`, then `taskkill /PID <pid> /T /F`. On macOS or Linux: `lsof -ti tcp:<port> | xargs kill`.
+2. **Start it.** In the folder being captured, run `start` as a tracked background process (Claude Code: Bash with `run_in_background`; Codex: a background process whose ID you keep). Never detach it with `&`, `nohup`, or `start`.
+3. **Wait.** Poll `app url` until it answers, for 5 minutes at most.
+4. **Check the session** with the `session` mode before anything else.
+5. **Stop it** when you are done, with the process you started.
 
-The list of before and after pairs with their labels, or the skip or failure reason.
+## Page Evidence (Integrator)
 
-## Scope
+1. Delete `.gsd/<slug>/evidence/` if it exists, so it holds only files from this run.
+2. Skip, and record the reason, only when the spec's `Evidence:` line is `none` or missing, or `start` is `none`.
+3. Read the spec's `Evidence:` entries, each `<path> - <label>` with optional widths `@<width>,<width>`. Build the `--pages` JSON from them.
+4. **Before:** `git worktree add --detach <scratch dir>/before <base-branch>`. Run the app there, run `pages` with `--side before` and `--out` the absolute path of `.gsd/<slug>/evidence/`, stop the app, then `git worktree remove --force` the worktree.
+5. **After:** the same in the current checkout at `HEAD`, with `--side after`.
+6. **Output:** the list of before and after pairs, with labels and widths.
 
-Public pages only. Never read, write, or pass credentials. A login-gated screen is a manual check, not evidence.
+## Browser Checks (QA Engineer)
+
+The spec's Protected Behaviors with level `browser` are checked here. The checks are not committed: they live in `.gsd/<slug>/checks/checks.mjs`, one entry per behavior, named for the behavior:
+
+```js
+import assert from 'node:assert/strict';
+
+export default [
+  {
+    name: 'Sorting by Paid out puts the highest payout first',
+    path: '/manage/clippers',
+    width: 1280,
+    run: async (page) => {
+      await page.getByRole('columnheader', { name: 'Paid out' }).click();
+      const values = await page.locator('tbody tr td:nth-child(5)').allTextContents();
+      assert.equal(values[0], [...values].sort(byAmountDesc)[0]);
+    },
+  },
+];
+```
+
+- Drive the page the way a user does (roles, labels, visible text), and assert on what the user sees: values, order, downloaded files (`page.waitForEvent('download')`), and layout at the check's `width`.
+- Run the app from `HEAD`, then run `checks` with `--out .gsd/<slug>/checks/`. Its `results.json` and screenshots are what the Integrator puts in the PR.
+- A failing check (exit 1) is categorized like a failing test. A wrong selector or wrong expectation is Category A, which you fix. A real defect is Category B, which you raise as a finding with the check's name as `proof`.
+
+## Environment Failures
+
+An environment failure is any of these:
+
+- the runner exits 3;
+- `start` exits, or `app url` never answers;
+- the runner's `node_modules` or browser is missing;
+- `auth state` or `## Local sign-in` is missing for an app that needs it.
+
+1. Stop whatever you started.
+2. Raise one finding in `notes.md` per the `state-machine` skill:
+   - `source`: your role;
+   - `severity: blocker`;
+   - `route: environment`;
+   - `where`: `.gsd/project-context.md`;
+   - `proof`: the failing command;
+   - `detail`: its last output lines and what you were capturing or checking.
+3. Set `stage` to your own step, so you run again once it is fixed: `qa` for the QA Engineer, `ship` for the Integrator.
+4. End your run. Do not draft a PR, and do not write "not checked" anywhere.
+
+## Fixing the Environment (environment fixer)
+
+You make the failed run possible again. You change the environment, never the work.
+
+1. Read each open finding with `route: environment` in `.gsd/<slug>/notes.md`, and `## Commands` and `## Local sign-in` in `.gsd/project-context.md`.
+2. Diagnose from the finding's output, then fix. You may:
+   - stop or start any process on the app's port, the user's own dev server included;
+   - run `start`, and stop and start the local services it uses (for example `supabase stop` then `supabase start`);
+   - run the setup steps listed under `## Local sign-in`;
+   - refresh the session with the runner's `sign-in` mode;
+   - run `npm install` and `npx playwright install chromium` in this skill's folder.
+3. Never edit product code, tests, or committed files, never commit, and never change accounts or settings of remote or third-party services.
+4. Verify by running the app as in Running the App, including the `session` mode, then stop it so the next role starts its own.
+5. When it works, set the finding's `status` to `resolved (environment)`. When it cannot be fixed here (for example the sign-in needs something only the user can do), change its `route` to `user` and append to its `detail` what is needed from the user.
+6. Append a `## History` line to `status.md`. Leave `stage` and `stop` as they are.
