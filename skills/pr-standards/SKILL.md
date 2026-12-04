@@ -54,7 +54,7 @@ What was run and what it proved. Never write that something was not checked in a
 
 Only when there is something to say:
 
-- questions for the team;
+- open questions, only a decision the reviewer must make before merge that changes the code and that the workflow could not settle at a stop: each as the question, the options, and the file it affects. Never a question the spec, `notes.md`, or the code already answers, a suggestion, a follow-up idea, or a request for general feedback. Most PRs have none;
 - approvals needed, including each `protected-file` gate warning unless the plan called for that file;
 - merge order or rollout steps (migrations, a needed rebase);
 - the suggestions in `review.md` and `suggestion` findings in `notes.md` that were not fixed.
