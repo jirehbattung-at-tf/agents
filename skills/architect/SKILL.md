@@ -179,19 +179,19 @@ Once approved:
 
      For `claude`:
      ```
-     orca terminal split --terminal $env:ORCA_TERMINAL_HANDLE --direction vertical --command "claude --dangerously-skip-permissions --name Coordinator" --json
+     orca terminal split --terminal $env:ORCA_TERMINAL_HANDLE --direction vertical --command "claude --dangerously-skip-permissions --model sonnet --effort medium --name Coordinator" --json
      orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 60000 --json
      orca terminal send --terminal <handle> --text "/coordinator" --enter --json
      ```
      For `codex`:
      ```
-     orca terminal split --terminal $env:ORCA_TERMINAL_HANDLE --direction vertical --command "codex --dangerously-bypass-approvals-and-sandbox -m gpt-6.2-astra -c model_reasoning_effort=medium" --json
+     orca terminal split --terminal $env:ORCA_TERMINAL_HANDLE --direction vertical --command "codex --dangerously-bypass-approvals-and-sandbox -m gpt-6.2-sol -c model_reasoning_effort=medium" --json
      orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 60000 --json
      orca terminal send --terminal <handle> --text "/rename Coordinator" --enter --json
      orca terminal send --terminal <handle> --text '$coordinator' --enter --json
      ```
-     Keep the handle from `result.split.handle`. The Codex model and effort are the coordinator's row in the model table of the `coordinator` skill; keep them in step with it.
-   - **Outside Orca:** tell the user to run `/coordinator` in a fresh session on the same branch.
+     Keep the handle from `result.split.handle`. The models and effort are the coordinator's row in the model table of the `coordinator` skill; keep them in step with it.
+   - **Outside Orca:** tell the user to start a fresh session on the same branch with `claude --model sonnet --effort medium` and run `/coordinator` in it.
    - A one-shot subagent and the Investigation & Recovery and Remediation modes never open a coordinator: one is already running, or the user starts it.
 
 ## Spec File Structure

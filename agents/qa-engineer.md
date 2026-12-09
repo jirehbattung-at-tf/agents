@@ -2,6 +2,7 @@
 name: 'QAEngineer'
 description: 'Specializes in writing the smallest set of tests that protects what a feature changed and self-healing its own test code. Use when asked to QA, test and heal, or run the QA pipeline.'
 model: opus
+effort: medium
 skills:
   - qa-role
 ---

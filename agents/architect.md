@@ -2,6 +2,7 @@
 name: 'Architect'
 description: 'Specializes in deep research, architecture design, spec creation, XML task planning, post-build investigation & recovery, and remediation planning. Use when asked to plan a feature, deep research, create a spec, investigate a failed Builder run, or plan remediation for findings or PR review feedback.'
 model: opus
+effort: high
 skills:
   - architect
 ---
