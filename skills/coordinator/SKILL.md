@@ -112,11 +112,13 @@ Each role runs in Claude Code or in Codex. Each time you start a role, resolve i
 
 The role keys are `architect`, `coordinator`, `builder`, `qa`, `reviewer`, and `integrator`. When the user asks for a tool for a role ("use Codex for QA"), record it on the `runtimes:` line before the next role starts, and use it from then on. Never change `## Role runtimes`: the user edits that.
 
-A role started in Codex uses the model and effort in this table. Effort matches Claude's settings. Change a model here and nowhere else.
+Every role runs on the model and effort in this table. The Claude values are also set in each role's agent file (`agents/*.md`) and in the coordinator launch in the `architect` skill: change a value in all three places together.
 
 | Role | Claude model | Codex model | Effort |
 |---|---|---|---|
-| architect, coordinator, qa, reviewer | `opus` | `gpt-6.2-astra` | `medium` |
+| architect | `opus` | `gpt-6.2-astra` | `high` |
+| qa, reviewer | `opus` | `gpt-6.2-astra` | `medium` |
+| coordinator | `sonnet` | `gpt-6.2-sol` | `medium` |
 | builder, integrator | `sonnet` | `gpt-6.2-sol` | `high` |
 
 ---
@@ -161,7 +163,7 @@ Use this section when you run inside Orca: the `TERM_PROGRAM` environment variab
 For `claude`:
 
 ```
-orca terminal split --terminal $env:ORCA_TERMINAL_HANDLE --direction horizontal --command "claude --dangerously-skip-permissions --name <Role>" --json
+orca terminal split --terminal $env:ORCA_TERMINAL_HANDLE --direction horizontal --command "claude --dangerously-skip-permissions --model <Claude model> --effort <effort> --name <Role>" --json
 orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 60000 --json
 orca terminal send --terminal <handle> --text "/<command> Feature: <slug> Branch: <branch> State: .gsd/<slug>/ <instruction>" --enter --json
 ```
@@ -177,7 +179,7 @@ orca terminal send --terminal <handle> --text '$<skill> Feature: <slug> Branch: 
 
 - `<command>` is `builder`, `qa`, `reviewer`, or `integrator`. For the Architect's Remediation Mode it is `architect`.
 - `<skill>` is `builder-role`, `qa-role`, `reviewer-role`, or `integrator-role`. For the Architect's Remediation Mode it is `architect`. The `codex` send uses single quotes so PowerShell does not expand `$<skill>`; double any `'` in the user's words.
-- `<model>` and `<effort>` come from the table in Choosing the Tool. Keep `-c model_reasoning_effort=<effort>` unquoted.
+- `<Claude model>`, `<model>` (the Codex model), and `<effort>` come from the role's row in the table in Choosing the Tool. Keep `-c model_reasoning_effort=<effort>` unquoted.
 - `<Role>` is the session name shown as the terminal title, so the user can tell the panes apart: `Builder`, `QA`, `Reviewer`, `Integrator`, or `Architect`, matching the role.
 - Keep the handle from `result.split.handle`. `--direction horizontal` opens the pane below this one.
 - `--dangerously-skip-permissions` matches how Orca starts agents. Without it, the role can stall on a permission prompt.

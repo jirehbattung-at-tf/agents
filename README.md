@@ -296,7 +296,7 @@ Each role can run in Claude Code or in Codex. The default is Claude.
   - builder: codex
   ```
 - **For one feature:** tell the coordinator, for example "use Codex for QA". It records the choice on the `runtimes:` line of the feature's `status.md`, which overrides the project default, and uses it the next time that role starts.
-- **Model and effort:** a Codex role runs on the model and effort equivalent to its Claude one. The table is in the `coordinator` skill, and a model is changed there only.
+- **Model and effort:** a Codex role runs on the model and effort equivalent to its Claude one. The table is in the `coordinator` skill. The Claude values are also set in the agent files and in the Architect's coordinator launch, and are changed in all three together.
 - **Orca required:** the coordinator starts a Codex role in an Orca pane. A role you run by hand in Codex uses that session's model.
 
 ### Orca

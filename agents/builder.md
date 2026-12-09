@@ -2,6 +2,7 @@
 name: 'Builder'
 description: 'Specializes in implementing approved plans atomically. Use when asked to execute the plan, implement the spec, or start building.'
 model: sonnet
+effort: high
 skills:
   - builder-role
 ---
