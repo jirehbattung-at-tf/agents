@@ -28,19 +28,24 @@ The subject is in imperative mood, has no trailing period, and the whole title i
 
 Short, bullets not prose, each fact once, exact file paths and commands. Every PR has the first three sections, in this order.
 
+The body describes the change as it now stands, for a reviewer reading the diff. The workflow's own records stay in `.gsd/<slug>/`, so the body never contains:
+
+- the build's history: departures from the plan, what was tried, what changed between runs;
+- what was not done or not tested;
+- placeholders or to-dos, such as a recording still to be added;
+- statements that something is absent or does not apply ("no before screenshot", "none", "N/A"). When a line has nothing to say, leave it out.
+
 ### Summary
 
 - Why this was done, in one sentence or 1 to 3 bullets, with the ticket as a link (`[TF-123](<url>)`) when the spec's **Ticket** is not `none`.
-- For a change with a visible UI, the screenshots from the `evidence` skill. Each page's 1280 pair is shown inline as `![before - <label>](./evidence/before-<label>-1280.png)` and `![after - <label>](./evidence/after-<label>-1280.png)`. Its other widths go in a `<details><summary><label> at other widths</summary>...</details>` block.
-- For each flow on the spec's `Recordings:` line, `Recording: to be added - <flow>`, which the user replaces with the recording.
+- For a change with a visible UI, the screenshots from the `evidence` skill. Each page's 1280 pair is shown inline as `![before - <label>](./evidence/before-<label>-1280.png)` and `![after - <label>](./evidence/after-<label>-1280.png)`. A new page has only its after shot, shown without comment. Its other widths go in a `<details><summary><label> at other widths</summary>...</details>` block.
 
 ### Changes
 
 What changed, grouped by area, with file paths. Under the area it belongs to:
 
 - for changes touching authorization, data exposure, or money: who can do what, and how it is enforced;
-- supporting edits outside the main change, docs included;
-- any departure from the plan, with its reason.
+- supporting edits outside the main change, docs included.
 
 ### How to Test
 
@@ -48,7 +53,6 @@ What was run and what it proved. Never write that something was not checked in a
 
 - The exact commands run and their results.
 - Each browser check from `.gsd/<slug>/checks/results.json`: the check's name, `passed`, and its screenshot as `![<name>](./checks/check-<name>.png)`.
-- Anything from `## Not Tested` in `notes.md`, with its reason.
 
 ### Notes for reviewers
 
