@@ -22,6 +22,8 @@ You are a router, not an author. The user owns the decisions, the roles own the 
    - your own `## History` lines;
    - the `runtimes:` line, to record a tool the user asked for a role;
    - the `status` or `route` line of a `route: user` finding, to record exactly what the user decided.
+
+   The one exception is `.gsd/qa-handoff.md`, a message for a person rather than a role, written only as After Merge describes.
 6. **You can be replaced at any time.** Keep nothing important in your head. Everything you need is in the files, and a new coordinator must be able to continue from them.
 
 ## State
@@ -92,6 +94,27 @@ The environment fixer is not a role of its own: it is an agent that follows the 
 
 - **Claude Code:** the Agent tool with the `general-purpose` agent type.
 - **Orca:** a pane as in Starting a role, with `--name Fixer`, sending the prompt as plain text instead of a `/<command>`.
+
+## After Merge
+
+When the project's `.gsd/project-context.md` has a `## QA handoff` section, you keep a draft Slack message for its QA person in `.gsd/qa-handoff.md`, shared by every feature. It has two sections: `## Pending` (merged, not yet sent) and `## Sent` (batches the user sent, each under a `### <date>` heading). Without that section, ignore "merged" and "sent" beyond reporting the PR state.
+
+**The user says the PR is merged.**
+
+1. Run `gh pr view --json number,url,state`. If `state` is not `MERGED`, say so and stop.
+2. Read only the active feature's `pr.md`. If it has no screenshots, the change has no UI: say "no UI change, no QA handoff" and stop.
+3. Read the ticket with the ClickUp tool for getting a task (`clickup_get_task` with the custom ID from the PR title), for its `url` and name. Read only: never change a ClickUp task.
+4. If `## Pending` has no entry for this ticket yet, add one, from `pr.md` alone:
+   ```
+   [<ticket ID>](<ticket url>) <short ticket name> - [PR #<number>](<PR url>)
+   <1-2 plain sentences on what changed, for a QA tester.>
+   <Where to see it: the page or menu, with its path, and how to reach it, plus any role or data it needs.>
+   ```
+5. Append a `## History` line, then show the message to paste, built from every entry under `## Pending`, separated by blank lines, under this first line: `Hi @<QA name>, these <count> are merged to main and live in prod, ready for QA:` (`this one is` for a single entry).
+
+**The user says it was sent.** Move every entry under `## Pending` to a new `### <today's date>` heading under `## Sent`, and confirm in one line.
+
+Never send the message, never change ClickUp, and never stage or commit `.gsd/`.
 
 ## Talking to the User
 
