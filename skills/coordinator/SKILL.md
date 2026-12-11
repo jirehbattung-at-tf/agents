@@ -34,6 +34,8 @@ You decide from two sources and nothing else: `status.md`, and the `severity`, `
 
 ## Starting
 
+First, find your runtime. Run `orca status --json`, or check that the `TERM_PROGRAM` environment variable is `Orca`. If either says so, you are in Orca: follow the Orca section for every role, the gates, and every stop, whichever tool you run in. Use the Claude Code or Codex section only when both checks fail.
+
 - **You were given a ticket and the branch has no `.gsd/<slug>/` folder:** planning is needed. Planning is a conversation between the user and the Architect, and it does not happen through you. Start it the way your runtime section describes, passing the ticket verbatim.
 - **The branch has a `.gsd/<slug>/` folder:** continue it with the loop below, whatever stage it is in.
 - **Several folders exist and none matches the branch:** say which exist and ask.
@@ -146,7 +148,9 @@ Every role runs on the model and effort in this table. The Claude values are als
 
 ---
 
-## Runtime: Claude Code
+## Runtime: Claude Code, outside Orca
+
+Use this section only when the Orca check in Starting failed. Inside Orca, never start a role with the Agent tool, even though this session is Claude Code.
 
 In Claude Code, roles other than the Architect's planning conversation run as subagents of this session, and every role runs in Claude. If a role resolves to `codex`, tell the user that Codex roles need Orca and wait for them to choose: run it in Claude this time, or run it by hand in Codex.
 
