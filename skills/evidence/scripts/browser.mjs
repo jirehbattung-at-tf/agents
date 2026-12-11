@@ -112,7 +112,7 @@ try {
         const { context, page } = await newPage(browser, width);
         await open(page, entry.path);
         const file = path.join(opt.out, `${opt.side}-${kebab(entry.label)}-${width}.png`);
-        await page.screenshot({ path: file, fullPage: true });
+        await page.screenshot({ path: file, fullPage: false });
         console.log(`browser: ${file}`);
         await context.close();
       }
@@ -133,7 +133,7 @@ try {
         exitCode = 1;
       }
       result.screenshot = path.join(opt.out, `check-${kebab(check.name)}.png`);
-      await page.screenshot({ path: result.screenshot, fullPage: true });
+      await page.screenshot({ path: result.screenshot, fullPage: false });
       results.push(result);
       console.log(`browser: ${result.passed ? 'PASS' : 'FAIL'} ${check.name}${result.error ? ` - ${result.error}` : ''}`);
       await context.close();
