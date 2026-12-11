@@ -41,7 +41,7 @@ Missing `auth state` for an app that has pages to show is an environment failure
 |---|---|---|
 | `sign-in` | `node browser.mjs sign-in --base-url <app url> --script <script> --save-storage <auth state>` | Runs the sign-in script and saves the session |
 | `session` | `node browser.mjs session --base-url <app url> ...` | Confirms the app answers and the session signs in |
-| `pages` | `node browser.mjs pages --base-url <app url> ... --out <dir> --side before\|after --pages '<json>'` | Full-page screenshot of each page at each width, as `<side>-<label>-<width>.png` |
+| `pages` | `node browser.mjs pages --base-url <app url> ... --out <dir> --side before\|after --pages '<json>'` | Screenshot of what is visible in the window (not the full page) of each page at each width, as `<side>-<label>-<width>.png` |
 | `checks` | `node browser.mjs checks --base-url <app url> ... --out <dir> --script <checks file>` | Runs each check, screenshots its end state as `check-<name>.png`, writes `results.json` |
 
 `--pages` is a JSON array of `{ "path": "/x", "label": "x", "widths": [1280, 390] }`, and the width defaults to 1280.
