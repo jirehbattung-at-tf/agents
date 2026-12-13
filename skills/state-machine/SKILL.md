@@ -107,6 +107,12 @@ stop_detail: <empty, or the stop block (Section 9) on the lines below, up to ## 
 - [x] 1.1 <task name> (<commit hash>)
 - [ ] 1.2 <task name>
 
+## Gates
+- commit: <full commit hash>
+- test: `<command>` - passed
+- lint: `<command>` - passed
+- warnings: none
+
 ## History
 - <date> <role>: <one-line outcome>
 ```
@@ -118,6 +124,7 @@ Rules:
 - When the Architect appends a phase to the plan, it adds that phase's tasks to `## Tasks` unticked.
 - `stage` names the step that should run next, not the one that just finished.
 - Only the coordinator writes `runtimes:`, when the user asks for a tool for a role in this feature. It overrides `## Role runtimes` in `project-context.md` for that feature.
+- Only the coordinator writes `## Gates`. It records the last gates run when that run passed: it is replaced on every pass, removed on a failure, and absent until the first pass. `test` and `lint` read `none` when the project has no such command. Warnings are listed one per sub-bullet under `warnings:`, as printed.
 
 ## 7. The Notes File
 
