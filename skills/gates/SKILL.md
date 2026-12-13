@@ -1,6 +1,6 @@
 ---
 name: gates
-description: Runs the mechanical quality gates on a feature branch - test and lint commands, skip markers and debug leftovers on added lines, AI attribution in commit messages, protected files, and branch freshness. Used by the coordinator after the build and by the Integrator before shipping.
+description: Runs the mechanical quality gates on a feature branch - test and lint commands, skip markers and debug leftovers on added lines, AI attribution in commit messages, protected files, and branch freshness. Used by the coordinator before the Reviewer.
 user-invocable: false
 ---
 
@@ -12,7 +12,8 @@ The gates are a script, not a judgment call. Run it, read its result, and do not
 
 - After the build (and after QA, when QA ran), before the Reviewer.
 - Again after any fix, before the Reviewer looks at the branch again.
-- By the Integrator, immediately before drafting the PR.
+
+Only the coordinator runs the gates. The Integrator never does: it relies on the pass the coordinator records in `## Gates` of `status.md`.
 
 ## How to Run
 
@@ -66,6 +67,8 @@ Add `--json` for a machine-readable result.
 
   `test` and `lint` failures have no location, so they are never honored or escalated: each failing run without an open finding for that check writes a new one.
 - **Exit 2:** the script was called wrongly (missing `--base`, or a base branch that does not exist). Fix the call.
+
+The coordinator records a pass, with its warnings, in `## Gates` of `status.md`.
 
 Warnings never block. A protected-file warning for a file the plan explicitly called for needs no action. Every other warning is listed in the PR description under "Notes for reviewers" or mentioned to the user.
 
