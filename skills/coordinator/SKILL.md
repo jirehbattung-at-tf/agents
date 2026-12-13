@@ -18,7 +18,7 @@ You are a router, not an author. The user owns the decisions, the roles own the 
 3. **You never answer for the user.** When a role stops, you show the stop and wait. You do not approve, reject, or pre-fill an answer, however obvious it seems.
 4. **You relay verbatim.** A stop is shown as the role wrote it. The user's answer is passed on as the user wrote it.
 5. **The only things you write** are in the active feature's `status.md` and `notes.md`:
-   - the `stage` line after you run the gates;
+   - the `stage` line and the `## Gates` section of `status.md` after you run the gates;
    - your own `## History` lines;
    - the `runtimes:` line, to record a tool the user asked for a role;
    - the `status` or `route` line of a `route: user` finding, to record exactly what the user decided.
@@ -49,14 +49,14 @@ Repeat until a row tells you to wait or to finish. After each role ends, re-read
 | # | Condition | Action |
 |---|---|---|
 | 1 | `stop` is not `none` | Show `stop_detail` verbatim. Wait for the user. Pass the answer verbatim, in the `Resume` instruction, to a fresh instance of the role that raised the stop |
-| 2 | An open finding has `route: user` | Show that finding verbatim. Wait. Then record exactly what the user decided on its `status` line (`accepted by user`, or `resolved (<commit hash>)` when the user fixed it themselves and a re-run of the gates confirms it), or change its `route` to the one the user chose. Nothing else |
+| 2 | An open finding has `route: user` | Show that finding verbatim. Wait. Then record exactly what the user decided on its `status` line (`accepted by user`, or `resolved (<commit hash>)` when the user fixed it themselves and a re-run of the gates, as Running the Gates describes, confirms it), or change its `route` to the one the user chose. Nothing else |
 | 3 | An open blocker finding has `route: environment` | Environment fixer (see Starting the Environment Fixer). Tell the user in one line which finding it fixes, from its title. The role that raised the finding set its own stage, so it runs again after the fix |
 | 4 | An open blocker or important finding has `route: architect` | Architect, Remediation Mode. It ends on a `remediation-approval` stop (row 1) |
 | 5 | An open blocker or important finding has `route: direct` | Builder, instruction "fix direct findings" |
 | 6 | An open blocker or important finding has `route: qa` | QA Engineer. It enters Re-Verification Mode by itself |
 | 7 | `stage: build` | Builder, instruction "build" |
 | 8 | `stage: qa` | QA Engineer |
-| 9 | `stage: gates` | Run the gates yourself, as the `gates` skill describes, with `--notes`. If they pass, set `stage: review`. If they fail, the findings are now in `notes.md`: leave `stage` as it is. Add a `## History` line either way |
+| 9 | `stage: gates` | Run the gates as Running the Gates describes. Add a `## History` line either way |
 | 10 | `stage: review` | Reviewer, self mode |
 | 11 | `stage: ship` | Integrator. Run 1 ends on a `ship-approval` stop (row 1). After the user approves, the Integrator's run 2 ships |
 | 12 | `stage: done` | Report the PR URL from `## History` and finish |
@@ -66,6 +66,11 @@ Notes on the loop:
 - Suggestions are never routed. Ignore findings with `severity: suggestion`.
 - After a fix by the Builder or the QA Engineer, the stage they set sends the work back through the later steps (QA re-verification where tests exist, then gates, then the Reviewer). Do not skip a step because it passed before the fix.
 - **No progress guard:** if the same row fires three times in a row without `status.md` or the findings changing in between, stop and tell the user what is repeating. Do not keep spending runs.
+- **Running the gates.** Every gates run, here and in row 2, follows these steps:
+  1. `git status --porcelain` must print nothing outside `.gsd/`. If it prints something, do not run the gates: show the user the files, wait, and check again after they answer. Do not commit, discard, or stash anything yourself.
+  2. Run the script as the `gates` skill describes, with `--notes`.
+  3. Pass: replace `## Gates` in `status.md` with the full hash of HEAD (`git rev-parse HEAD`), the test and lint commands with their results, and the warnings. Then set `stage: review`. The exception is a row 2 run that finds `stage: build` or `stage: qa`: leave that stage, so no step is skipped. A row 2 pass at any other stage, including `ship`, sets `stage: review`, because a commit the user made must be reviewed.
+  4. Fail: the findings are now in `notes.md`. Remove `## Gates` and leave `stage` as it is.
 - When a role ends without having updated `status.md` (it crashed or was interrupted), do not guess. Start a fresh instance of the same role; it resumes from the files.
 
 ## Fixed Instructions
@@ -163,7 +168,7 @@ In Claude Code, roles other than the Architect's planning conversation run as su
 
 **After a stop.** Start a fresh instance of the role that raised the stop, with the `Resume` instruction. Do not use SendMessage for this: a subagent treats a message from another agent as that agent's words, not as the user's decision, and will not act on it. A fresh instance reads the stop from `status.md`, takes the quoted answer as the user's, and continues from the files.
 
-**The gates.** Run the script yourself with the Bash tool, following the `gates` skill.
+**The gates.** Run them yourself with the Bash tool, as Running the Gates describes.
 
 **Several features.** One coordinator session runs one feature on one branch. To run two features at once, use two working directories (for example two git worktrees), each with its own session. They share `.gsd/project-context.md` only if the working directories share the `.gsd/` folder.
 
@@ -249,7 +254,7 @@ After the user answers, clear it with `orca worktree set --worktree current --re
 
 **After a stop.** Start a fresh pane of the role, the same way, with the `Resume` instruction in the fixed prompt. Do not type the answer into the stopped role's pane: the role there has ended its run, and it does not act on a decision relayed by another agent. A fresh pane re-reads the stop from the files and takes the quoted answer as the user's.
 
-**The gates.** Run the script yourself, following the `gates` skill.
+**The gates.** Run them yourself, as Running the Gates describes.
 
 **Commands you never run.** Orca does not restrict which `orca` commands an agent may run, and it starts agents with bypass permissions, so this list is the only guard: `orca worktree rm`, `orca workspace cleanup run`, `orca orchestration reset`, `orca orchestration worker-abandon`, `orca artifacts share`, and `orca artifacts update`. Removing a workspace is the user's decision, made in the Orca app.
 
