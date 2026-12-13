@@ -16,6 +16,10 @@ Rules:
   PR draft verbatim and wait. Then start a fresh Integrator with
   `Resume. The user's answer to your ship-approval stop: "<the answer, verbatim>"`.
   Never approve on the user's behalf - nothing is pushed until the user says so.
+- Either run can instead end with `stage: gates`, when the commit has no recorded gates
+  pass or the tree is not clean. Then relay its summary and tell the user to run
+  `/coordinator`, which runs the gates and the Reviewer again. Still do not run the gates
+  inline.
 - When it reports back, relay the PR URL (or the manual fallback) and every warning.
 
 The user's request: $ARGUMENTS
