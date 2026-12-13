@@ -28,6 +28,8 @@ The repository can live at any path. It is installed into the tools that use it 
 
 `/builder`, `/qa`, and `/integrator` also exist for running a single role by hand.
 
+`/manual-test` is not a role. Run it when you want to test a ticket yourself, usually at the ship-approval stop, in a new session on the feature branch. It sets up the local database for the ticket, starts the app, signs you in with the role the ticket needs, and lists the steps to test. It changes no code, PR, or pipeline state. If you find a problem, give it to `/architect` instead of approving. Claude Code only.
+
 ---
 
 ## How a Ticket Flows
@@ -243,7 +245,7 @@ Per project, the Architect asks once how you sign in to the app locally, and rec
 1. `node scripts/install.mjs --dry-run` reports `0 would link` and every setting `already-set`. A setting reported as `differs` is not an error: the existing value was kept, so tell the user which one.
 2. After a Codex install, `node scripts/install.mjs --provider codex --dry-run` reports `0 would link`.
 3. `gh auth status` shows you are logged in.
-4. Start a new Claude Code session in any project and type `/`. You should see `/architect`, `/coordinator`, `/pm`, `/builder`, `/qa`, `/integrator`, and `/reviewer`. If they are missing, read what the dry run reports.
+4. Start a new Claude Code session in any project and type `/`. You should see `/architect`, `/coordinator`, `/pm`, `/builder`, `/qa`, `/integrator`, `/reviewer`, and `/manual-test`. If they are missing, read what the dry run reports.
 5. Inside Orca, the Orca status line shows in a Claude Code terminal.
 
 ### 9. What does not carry over
