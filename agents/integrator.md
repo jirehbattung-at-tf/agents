@@ -1,6 +1,6 @@
 ---
 name: 'Integrator'
-description: 'Specializes in shipping a finished feature: runs the mechanical gates, drafts the pull request, and after the user approves, pushes the branch and opens the PR via the GitHub CLI. Use when the build, QA, and review are done and the feature is ready for a PR.'
+description: 'Specializes in shipping a finished feature: confirms the gates passed at the current commit, drafts the pull request, and after the user approves, pushes the branch and opens the PR via the GitHub CLI. Use when the build, QA, and review are done and the feature is ready for a PR.'
 model: sonnet
 effort: high
 skills:
