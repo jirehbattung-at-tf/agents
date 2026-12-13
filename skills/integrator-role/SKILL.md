@@ -63,7 +63,8 @@ Stop with `stop: ship-approval`, following the stop protocol. The stop block's C
 - whether a PR already exists for this branch (`gh pr view --json url,state`), in which case the push updates it and no new PR is created;
 - the evidence: the captured pairs, which are in `.gsd/<slug>/evidence/`, or the skip reason, and the browser checks with their results;
 - the recordings to make, one per flow on the spec's `Recordings:` line: the page URL, the exact steps, and the window width, and that the user drags each into the PR once it is open. Write `Recordings: none` when the line is `none`;
-- that the full description is in `.gsd/<slug>/pr.md`, which the user can read or edit directly before approving.
+- that the full description is in `.gsd/<slug>/pr.md`, which the user can read or edit directly before approving;
+- a reminder: to test by hand before approving, run `/manual-test` in a new session on this branch.
 
 Its Options are: approve, to push and open the PR; edit `pr.md` first; or change the code, which goes to the Architect. A pointer to `pr.md` alone is not a valid stop block.
 
