@@ -63,7 +63,7 @@ From Git Bash, set `MSYS_NO_PATHCONV=1` first, or Git Bash rewrites `--sign-in-p
 1. Delete `.gsd/<slug>/evidence/` if it exists, so it holds only files from this run.
 2. Skip, and record the reason, only when the spec's `Evidence:` line is `none` or missing, or `start` is `none`.
 3. Read the spec's `Evidence:` entries, each `<path> - <label>` with optional widths `@<width>,<width>`. Build the `--pages` JSON from them.
-4. **Before:** `git worktree add --detach <scratch dir>/before <base-branch>`. Run the app there, run `pages` with `--side before` and `--out` the absolute path of `.gsd/<slug>/evidence/`, stop the app, then `git worktree remove --force` the worktree.
+4. **Before:** `git worktree add --detach <scratch dir>/before <base-ref>`, with the base ref as `state-machine` Section 3 defines it. Run the app there, run `pages` with `--side before` and `--out` the absolute path of `.gsd/<slug>/evidence/`, stop the app, then `git worktree remove --force` the worktree.
 5. **After:** the same in the current checkout at `HEAD`, with `--side after`.
 6. **Output:** the list of before and after pairs, with labels and widths.
 
@@ -108,7 +108,7 @@ An environment failure is any of these:
    - `route: environment`;
    - `where`: `.gsd/project-context.md`;
    - `proof`: the failing command;
-   - `detail`: its last output lines and what you were capturing or checking.
+   - `detail`: starts with `Environment:`, then its last output lines and what you were capturing or checking. The coordinator recognizes the finding by that word when its route is `user`.
 3. Set `stage` to your own step, so you run again once it is fixed: `qa` for the QA Engineer, `ship` for the Integrator.
 4. End your run. Do not draft a PR, and do not write "not checked" anywhere.
 
