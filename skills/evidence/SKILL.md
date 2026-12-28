@@ -108,7 +108,7 @@ An environment failure is any of these:
    - `route: environment`;
    - `where`: `.gsd/project-context.md`;
    - `proof`: the failing command;
-   - `detail`: its last output lines and what you were capturing or checking.
+   - `detail`: starts with `Environment:`, then its last output lines and what you were capturing or checking. The coordinator recognizes the finding by that word when its route is `user`.
 3. Set `stage` to your own step, so you run again once it is fixed: `qa` for the QA Engineer, `ship` for the Integrator.
 4. End your run. Do not draft a PR, and do not write "not checked" anywhere.
 

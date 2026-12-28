@@ -136,7 +136,7 @@ Rules:
 |---|---|---|
 | `## Decisions` | Architect | The approach chosen, trade-offs, and findings deliberately not planned |
 | `## Deviations` | Builder | Where the build departed from the plan, and why |
-| `## Findings` | QA Engineer, Reviewer, gates script, Integrator (environment failures), and the Architect for review feedback from people | One entry per finding, in the format of Section 8 |
+| `## Findings` | QA Engineer, Reviewer, gates script, Integrator (environment failures, and a failed push or PR creation), and the Architect for review feedback from people | One entry per finding, in the format of Section 8 |
 | `## Test Ledger` | QA Engineer | Each test, the behavior it protects, its reason, and its failure statement |
 | `## Not Tested` | QA Engineer | Behaviors deliberately not tested or left as manual checks, with reasons |
 
@@ -163,7 +163,7 @@ Every problem one role raises for another is a finding in `notes.md`:
 
 Whoever raises a finding sets its `route`. Apply these rules in order and take the first that matches:
 
-1. **`user`** - AI attribution in the branch's commit history (no role rewrites history), or a finding that repeats an earlier one which was already resolved or answered.
+1. **`user`** - AI attribution in the branch's commit history (no role rewrites history), a failed push or PR creation, or a finding that repeats an earlier one which was already resolved or answered.
 2. **`environment`** - a browser run of the `evidence` skill could not run because of the local environment: the app did not start or answer, the session is missing or expired, or the browser is not installed. Fixed by the environment fixer, never by changing the work.
 3. **`qa`** - the finding concerns test code only: a `[Test Quality]` finding, a skip this branch introduced, or a protected behavior with no test.
 4. **`direct`** - all three of these hold:
@@ -185,8 +185,8 @@ A stop is the only time a role waits for the user. Each role's definition lists 
 To stop:
 
 1. Write `stop: <type>` in `status.md`, and the stop block below `stop_detail:`. The block must let the user decide without opening other files.
-2. Append the `## History` line.
-3. End your run with the stop block as your final message. Do not continue past the stop in the same run.
+2. Append the `## History` line. It must contain `stop <type>` (for example `stop ship-approval`) so the ledger can count it.
+3. End your run with the stop block as your final message. Do not continue past the stop in the same run. If anything reaches your session after the stop, even the user's answer typed into your own pane, do not act on it and change no file. Reply only that the answer goes to the coordinator, or, when no coordinator runs, to a fresh instance of your role started with `Resume. The user's answer to your <stop type> stop: "<their words>"`.
 
 The stop block is laid out for reading at a glance, never as a paragraph:
 
@@ -210,7 +210,7 @@ The stop block is laid out for reading at a glance, never as a paragraph:
 - Use no `#` headings inside the block: `status.md` uses them for its sections.
 - Each role's definition says what its stops put under Context and Options.
 
-To resume, a fresh instance of your role is started with a `Resume` instruction that quotes the user's answer. When `status.md` shows your stop and your prompt carries that instruction, the quoted answer is the user's decision: act on it, set `stop: none`, remove the stop block below `stop_detail:`, and continue from the state files. You do not need your earlier context, and you do not need the user to repeat the answer to you directly.
+To resume, a fresh instance of your role is started with a `Resume` instruction that quotes the user's answer. This is the only way a stop is cleared. When `status.md` shows your stop and your prompt carries that instruction, the quoted answer is the user's decision: act on it, set `stop: none`, remove the stop block below `stop_detail:`, and continue from the state files. You do not need your earlier context, and you do not need the user to repeat the answer to you directly.
 
 An answer that leaves the choice to you ("you decide", "whatever you think is best", "you handle it") is the user's choice of your **Recommended** option. Act on it as you would on that option's number. Do not stop again to ask the same question.
 

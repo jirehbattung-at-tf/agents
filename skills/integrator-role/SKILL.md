@@ -74,15 +74,17 @@ Run this only on the user's approval. Before anything else, and again before you
 
 If the answer asks for changes to the draft, edit `pr.md`, repeat Base Freshness, stop again with `ship-approval`, and show the new draft. If the answer asks for a change to the code, that is unplanned work: record it in `notes.md` as a finding with `source: user`, `severity: important`, `route: architect`, `status: open`, and the user's words verbatim in `detail`, then say it goes to the Architect, set `stop: none` and `stage: review`, and end your run. The finding is what routes it; a `## History` line alone does not.
 
+**When step 2, 3, or 4 fails**, the feature has not shipped. Do not retry blindly. Record a finding in `notes.md` with `source: integrator`, `severity: blocker`, `route: user`, `status: open`, the failing command as `proof`, and in `detail` the error verbatim and what the user can do about it. Leave `stage: ship`, set `stop: none`, remove the stop block, append your `## History` line, and end your run. After the user's answer you are started again at Run 1, so nothing is pushed without a new `ship-approval`.
+
 1. **Re-check.** Repeat checks 3 and 4 of Readiness now, as above. If either fails, stop here.
-2. **Push.** Run `git push -u origin HEAD`. Never force-push.
-3. **Existing PR.** Run `gh pr view --json url,state`. If an open PR exists for this branch, the push has updated it: do not create a second one. Record its URL and skip step 4.
+2. **Push.** Run `git push -u origin HEAD`. Never force-push. A non-zero exit is a failure: open no PR. The user resolves the cause, for example commits on the remote branch that the local branch lacks.
+3. **Existing PR.** Run `gh pr view --json url,state,headRefOid`. If an open PR exists for this branch, do not create a second one: the push has updated it only when its `headRefOid` equals `git rev-parse HEAD`. If it differs, query once more after a short wait (GitHub can lag just after a push); if it still differs, that is a failure, with both commit IDs in `detail`. A `MERGED` PR whose `headRefOid` equals `git rev-parse HEAD` also counts as the existing PR. Record its URL and skip step 4.
 4. **Open the PR.** Write the body (`pr.md` without its title line) to `.gsd/<slug>/pr-body.md`, in the same folder as `evidence/`, so relative image paths resolve. Read the title from the first line of `pr.md`. Add one `--attach` per image in `.gsd/<slug>/evidence/` and `.gsd/<slug>/checks/`:
    ```bash
    gh pr create --base <base-branch> --title "<title>" --body-file .gsd/<slug>/pr-body.md --attach ".gsd/<slug>/<evidence or checks>/<file>#<label>"
    ```
-   If `gh pr create` exits non-zero but prints a PR URL, the PR exists and only some uploads failed: record the URL, report the failed attachments, and do not retry `create`. If it fails with no URL (not authenticated, no remote), do not retry blindly. Report the error and ask the user to create the PR manually from `pr.md`.
-5. **Record.** Set `stage: done` and `stop: none` in `status.md`, and append a `## History` line with the PR URL, or with the fallback outcome.
+   If `gh pr create` exits non-zero but prints a PR URL, the PR exists and only some uploads failed: record the URL, report the failed attachments, and do not retry `create`. If it fails with no URL (not authenticated, no remote), that is a failure: the user fixes the cause, or opens the PR from `pr.md` themselves, which the next run finds in step 3.
+5. **Record.** Set `stage: done` and `stop: none` in `status.md`, and append a `## History` line with the PR URL. Never write `stage: done` without a PR URL.
 End with the PR URL and the warnings that were carried into the description.
 
 ## Stops
