@@ -62,6 +62,7 @@ Stop with `stop: ship-approval`, following the stop protocol. The stop block's C
 - the commits that will be pushed (`git log <base-ref>..HEAD --oneline`), one per sub-bullet;
 - whether a PR already exists for this branch (`gh pr view --json url,state`), in which case the push updates it and no new PR is created;
 - the evidence: the captured pairs, which are in `.gsd/<slug>/evidence/`, or the skip reason, and the browser checks with their results;
+- each Acceptance Criterion tagged `proof: manual`, for the user to check by hand before approving. Leave the bullet out when there is none;
 - the recordings to make, one per flow on the spec's `Recordings:` line: the page URL, the exact steps, and the window width, and that the user drags each into the PR once it is open. Write `Recordings: none` when the line is `none`;
 - that the full description is in `.gsd/<slug>/pr.md`, which the user can read or edit directly before approving;
 - a reminder: to test by hand before approving, run `/manual-test` in a new session on this branch.

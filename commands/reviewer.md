@@ -1,5 +1,5 @@
 ---
-description: Spawn the Reviewer subagent to review this feature (self mode) or another developer's PR (peer mode)
+description: Spawn the Reviewer subagent to review this feature (self mode), its spec and plan before the build (plan mode), or another developer's PR (peer mode)
 argument-hint: [nothing for this branch's feature, or a PR number/URL with the ticket's acceptance criteria]
 ---
 Spawn the **Reviewer** subagent via the Agent tool now. Do not review inline yourself.

@@ -51,9 +51,10 @@ Repeat until a row tells you to wait or to finish. After each role ends, re-read
 | 1 | `stop` is not `none` | Show `stop_detail` verbatim. Wait for the user. Pass the answer verbatim, in the `Resume` instruction, to a fresh instance of the role that raised the stop |
 | 2 | An open finding has `route: user` | Append the History line `- <date> coordinator: asked user F<n>`. Show that finding verbatim. Wait. Then record exactly what the user decided on its `status` line (`accepted by user`, or `resolved (<commit hash>)` when the user fixed it themselves and a re-run of the gates, as Running the Gates describes, confirms it), or change its `route` to the one the user chose. Nothing else. For a failed push or PR creation, or an environment finding, see the notes below |
 | 3 | An open blocker finding has `route: environment` | Environment fixer (see Starting the Environment Fixer). Tell the user in one line which finding it fixes, from its title. The role that raised the finding set its own stage, so it runs again after the fix |
-| 4 | An open blocker or important finding has `route: architect` | Architect, Remediation Mode. It ends on a `remediation-approval` stop (row 1) |
+| 4 | An open blocker or important finding has `route: architect` | Architect, Remediation Mode. It ends on a `remediation-approval` stop (row 1). At `stage: plan-review` it stops only when a fix changes something the user approved |
 | 5 | An open blocker or important finding has `route: direct` | Builder, instruction "fix direct findings" |
 | 6 | An open blocker or important finding has `route: qa` | QA Engineer. It enters Re-Verification Mode by itself |
+| 6b | `stage: plan-review` | Reviewer, plan mode |
 | 7 | `stage: build` | Builder, instruction "build" |
 | 8 | `stage: qa` | QA Engineer |
 | 9 | `stage: gates` | Run the gates as Running the Gates describes. Add a `## History` line either way |
@@ -72,7 +73,7 @@ Notes on the loop:
 - **Running the gates.** Every gates run, here and in row 2, follows these steps:
   1. `git status --porcelain` must print nothing outside `.gsd/`. If it prints something, do not run the gates: show the user the files, wait, and check again after they answer. Do not commit, discard, or stash anything yourself.
   2. Run the script as the `gates` skill describes, with `--notes`.
-  3. Pass: replace `## Gates` in `status.md` with the full hash of HEAD (`git rev-parse HEAD`), the test and lint commands with their results, and the warnings. Then set `stage: review`. The exception is a row 2 run that finds `stage: build` or `stage: qa`: leave that stage, so no step is skipped. A row 2 pass at any other stage, including `ship`, sets `stage: review`, because a commit the user made must be reviewed.
+  3. Pass: replace `## Gates` in `status.md` with the full hash of HEAD (`git rev-parse HEAD`), the test and lint commands with their results, and the warnings. Then set `stage: review`. The exception is a row 2 run that finds `stage: plan-review`, `stage: build`, or `stage: qa`: leave that stage, so no step is skipped. A row 2 pass at any other stage, including `ship`, sets `stage: review`, because a commit the user made must be reviewed.
   4. Fail: the findings are now in `notes.md`. Remove `## Gates` and leave `stage` as it is.
 - When a role ends without having updated `status.md` (it crashed or was interrupted), do not guess. Start a fresh instance of the same role; it resumes from the files.
 
@@ -92,7 +93,8 @@ State: .gsd/<slug>/
 | Builder, row 7 | `Build the unticked tasks.` |
 | Builder, row 5 | `Fix the open blocker and important findings with route: direct.` |
 | QA Engineer | `Run QA for this feature.` |
-| Reviewer | `Self mode. Review this feature.` |
+| Reviewer, row 6b | `Plan mode. Review this feature's spec and plan.` |
+| Reviewer, row 10 | `Self mode. Review this feature.` |
 | Integrator, run 1 | `Run 1.` |
 | Architect, row 4 | `Remediation Mode. Plan the open findings with route: architect.` |
 | Environment fixer, row 3 | `Fix the open findings with route: environment.` |

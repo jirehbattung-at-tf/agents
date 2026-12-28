@@ -90,7 +90,7 @@ Never stage or commit anything under `.gsd/`.
 `plan.xml` keeps the `<phase>` and `<task>` structure. Every task has an `id` (`<task id="2.1">`), a `<name>`, an `<action>`, and a `<verify>`.
 
 - Never write completion status into the plan. Progress lives in `status.md`.
-- Only the Architect edits the plan. Fixes are appended as a new phase, never by rewriting earlier phases.
+- Only the Architect edits the plan. Fixes are appended as a new phase, never by rewriting earlier phases. The one exception: at `stage: plan-review` nothing is built yet, so the Architect revises the plan in place.
 
 ## 6. The Status File
 
@@ -99,7 +99,7 @@ Never stage or commit anything under `.gsd/`.
 ```markdown
 # Status: <slug>
 
-stage: planning | build | qa | gates | review | ship | done
+stage: planning | plan-review | build | qa | gates | review | ship | done
 stop: none | deviation | blocker | budget | remediation-approval | findings | ship-approval
 runtimes: <empty, or role=tool pairs, e.g. qa=codex, reviewer=claude>
 stop_detail: <empty, or the stop block (Section 9) on the lines below, up to ## Tasks>
@@ -153,7 +153,7 @@ Every problem one role raises for another is a finding in `notes.md`:
 - route: direct | architect | qa | environment | user | none
 - where: <file>:<line>
 - proof: <failing test name, gate check name, or none>
-- status: open | planned (<task id>) | resolved (<commit hash>) | resolved (answered, no change) | resolved (environment) | accepted by user
+- status: open | planned (<task id>) | resolved (<commit hash>) | resolved (plan revised) | resolved (answered, no change) | resolved (environment) | accepted by user
 - detail: <what is wrong, expected versus actual>
 ```
 
@@ -161,7 +161,7 @@ Every problem one role raises for another is a finding in `notes.md`:
 
 ### Routes
 
-Whoever raises a finding sets its `route`. Apply these rules in order and take the first that matches:
+Whoever raises a finding sets its `route`. A finding from the plan review always takes `route: architect`. For every other finding, apply these rules in order and take the first that matches:
 
 1. **`user`** - AI attribution in the branch's commit history (no role rewrites history), a failed push or PR creation, or a finding that repeats an earlier one which was already resolved or answered.
 2. **`environment`** - a browser run of the `evidence` skill could not run because of the local environment: the app did not start or answer, the session is missing or expired, or the browser is not installed. Fixed by the environment fixer, never by changing the work.
