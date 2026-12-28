@@ -140,7 +140,7 @@ If no `.gsd/` directory or feature context exists (e.g., standalone review outsi
 |----------|---------|
 | **BLOCKER** | Must be resolved before committing or raising a PR. Examples: security vulnerability, broken functionality, acceptance criteria not met. |
 | **IMPORTANT** | Should be resolved before raising a PR. Examples: a changed behavior no test would catch breaking, a test that cannot fail, significant DRY violation, accessibility gap. |
-| **SUGGESTION** | Nice to have. Can be deferred or noted in the PR description. Examples: naming improvements, minor readability, optional documentation. |
+| **SUGGESTION** | Nice to have. Can be deferred. Examples: naming improvements, minor readability, optional documentation. |
 
 ### Report Structure
 

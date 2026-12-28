@@ -68,7 +68,7 @@ You never stop for the user in plan mode.
    - `[Debug Leftover]` findings, and any finding that meets all three `direct` conditions: `direct`.
    - Everything else: `architect`.
 3. **Say what would have caught it.** Give each of these findings a `catchable-by` line: the cheapest automatic check that would have caught the problem, named specifically (`lint - @typescript-eslint/no-floating-promises`, not `lint`). Write `none` when no check would catch it reliably. Do not force one.
-4. **Suggestions** stay in `review.md` only. They go into the PR description, not into the routing.
+4. **Suggestions** stay in `review.md` only. They are not routed and do not go into the PR description.
 5. **Do not raise a finding twice.** Before adding one, check `## Findings` for an earlier finding about the same problem at the same place:
    - Still `open` or `planned`: it is already being handled. Add nothing.
    - `accepted by user`: the user decided. Add nothing, and list it in `review.md` as a suggestion at most.

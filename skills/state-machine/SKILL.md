@@ -179,7 +179,7 @@ The Builder re-checks the three `direct` conditions before acting on such a find
 
 A finding is routed once. If the same finding is raised again after its fix or its answer, it is raised with `route: user` and names the earlier finding, and the user decides.
 
-Suggestions are not routed. A finding with `severity: suggestion` takes `route: none` and is listed in the PR description.
+Suggestions are not routed. A finding with `severity: suggestion` takes `route: none` and stays in `notes.md`; it does not go into the PR description.
 
 ## 9. The Stop Protocol
 

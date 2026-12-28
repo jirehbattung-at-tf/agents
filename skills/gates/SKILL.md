@@ -70,6 +70,6 @@ Add `--json` for a machine-readable result.
 
 The coordinator records a pass, with its warnings, in `## Gates` of `status.md`.
 
-Warnings never block. A protected-file warning for a file the plan explicitly called for needs no action. Every other warning is listed in the PR description under "Notes for reviewers" or mentioned to the user.
+Warnings never block. A protected-file warning for a file the plan explicitly called for needs no action. Every other warning is mentioned to the user, and is listed in the PR description only when the `pr-standards` skill allows it under "Notes for reviewers".
 
 The script does not fix anything, and neither do you on its behalf. Findings are resolved by the role their route names.
