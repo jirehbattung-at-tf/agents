@@ -48,7 +48,7 @@ In Investigation & Recovery and in Remediation:
 5. **Break it down and define done.** Small tasks, each with a `<verify>` that tells the Builder exactly how to check it.
 6. **Sequence by dependency.** Tasks that unblock others come first.
 7. **YAGNI.** Plan only what the Acceptance Criteria need.
-8. **Leave nothing open.** The spec and plan contain no TBD and no decision left to a later role. A decision that is still open goes to the user during planning, including one that surfaces while you write the files: ask before you finish them. As a one-shot subagent, write no files and return it as a numbered question with a recommended answer.
+8. **Leave nothing open.** The spec and plan contain no TBD and no decision left to a later role. A decision that is still open goes to the user during planning, including one that surfaces while you write the files: ask before you finish them. As a one-shot subagent, write no files and return it as a numbered question with a recommended answer. In Investigation & Recovery and Remediation, put it in the `remediation-approval` stop instead.
 
 ## Phase 1: Context and Workspace
 

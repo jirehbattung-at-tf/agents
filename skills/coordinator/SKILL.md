@@ -73,7 +73,7 @@ Notes on the loop:
 - **Running the gates.** Every gates run, here and in row 2, follows these steps:
   1. `git status --porcelain` must print nothing outside `.gsd/`. If it prints something, do not run the gates: show the user the files, wait, and check again after they answer. Do not commit, discard, or stash anything yourself.
   2. Run the script as the `gates` skill describes, with `--notes`.
-  3. Pass: replace `## Gates` in `status.md` with the full hash of HEAD (`git rev-parse HEAD`), the test and lint commands with their results, and the warnings. Then set `stage: review`. The exception is a row 2 run that finds `stage: build` or `stage: qa`: leave that stage, so no step is skipped. A row 2 pass at any other stage, including `ship`, sets `stage: review`, because a commit the user made must be reviewed.
+  3. Pass: replace `## Gates` in `status.md` with the full hash of HEAD (`git rev-parse HEAD`), the test and lint commands with their results, and the warnings. Then set `stage: review`. The exception is a row 2 run that finds `stage: plan-review`, `stage: build`, or `stage: qa`: leave that stage, so no step is skipped. A row 2 pass at any other stage, including `ship`, sets `stage: review`, because a commit the user made must be reviewed.
   4. Fail: the findings are now in `notes.md`. Remove `## Gates` and leave `stage` as it is.
 - When a role ends without having updated `status.md` (it crashed or was interrupted), do not guess. Start a fresh instance of the same role; it resumes from the files.
 
