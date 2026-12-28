@@ -11,7 +11,7 @@
 // --pages is a JSON array of { "path": "/x", "label": "x", "widths": [1280, 390] }.
 // A sign-in script's default export is async ({ page, baseURL }) => void.
 // A checks script's default export is an array of
-//   { name, path, width?, run: async (page) => void }; run throws when the check fails.
+//   { name, path, width?, height?, run: async (page) => void }; run throws when the check fails.
 //
 // Exit code: 0 done, 1 a check failed, 2 bad call,
 // 3 environment (app unreachable, no saved session, or the session has expired).
@@ -22,7 +22,7 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 
-const HEIGHT = 800;
+const DEFAULT_HEIGHT = 800;
 const DEFAULT_WIDTH = 1280;
 
 class EnvironmentError extends Error {}
@@ -69,10 +69,10 @@ async function open(page, pathname) {
   }
 }
 
-async function newPage(browser, width = DEFAULT_WIDTH) {
+async function newPage(browser, width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT) {
   const context = await browser.newContext({
     storageState: opt.storage,
-    viewport: { width, height: HEIGHT },
+    viewport: { width, height },
     acceptDownloads: true,
   });
   // A dev server compiles a route on its first request, which can take minutes.
@@ -122,7 +122,7 @@ try {
     fs.mkdirSync(opt.out, { recursive: true });
     const results = [];
     for (const check of await importDefault(opt.script)) {
-      const { context, page } = await newPage(browser, check.width);
+      const { context, page } = await newPage(browser, check.width, check.height);
       await open(page, check.path);
       const result = { name: check.name, passed: true };
       try {
