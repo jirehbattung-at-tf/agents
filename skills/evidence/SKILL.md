@@ -1,6 +1,6 @@
 ---
 name: evidence
-description: 'Runs the local app in a signed-in headless browser: before and after screenshots for the PR (Integrator), browser checks of UI behavior (QA Engineer), and fixing the local environment when a browser run cannot run (environment fixer).'
+description: 'Runs the local app in a signed-in headless browser: before and after screenshots for the PR (Integrator), browser checks of UI behavior (QA Engineer), comparing the built UI with its approved mockups (Reviewer), and fixing the local environment when a browser run cannot run (environment fixer).'
 user-invocable: false
 ---
 
@@ -10,6 +10,7 @@ Everything that needs the app running in a real browser goes through this skill:
 
 - **Page evidence:** before and after screenshots of the pages a feature changes, for the PR. Run by the Integrator.
 - **Browser checks:** UI behaviors checked in the browser against this branch's app. Run by the QA Engineer.
+- **Mockup comparison:** the built screens compared with their approved mockups. Run by the Reviewer.
 - **Fixing the environment:** making a failed browser run possible again. Run by the environment fixer that the coordinator starts.
 
 Screenshots are required for a change with a visible UI. A run that cannot capture or check what it was asked to is never skipped and never shipped around: it becomes an `environment` finding (see Environment Failures).
@@ -92,6 +93,19 @@ export default [
 - Run the app from `HEAD`, then run `checks` with `--out .gsd/<slug>/checks/`. Its `results.json` and screenshots are what the Integrator puts in the PR.
 - A failing check (exit 1) is categorized like a failing test. A wrong selector or wrong expectation is Category A, which you fix. A real defect is Category B, which you raise as a finding with the check's name as `proof`.
 
+## Mockup Comparison (Reviewer)
+
+Skip this, and say so in `review.md`, only when `start` is `none`.
+
+1. Delete `.gsd/<slug>/mockup-check/` if it exists, so it holds only files from this run.
+2. From the spec's `Mockups:` line, list every screen, state, and width. Write two checks files in `.gsd/<slug>/mockup-check/`, `mockup.mjs` and `built.mjs`, in the format of Browser Checks. Each has one entry per combination, with the same name in both files: `<screen>-<state>-<width>`. Set the same `width` and `height` for a pair, with a `height` that shows the whole screen (the default is 800).
+   - In `mockup.mjs`, `path` is `/<screen>.html#<state>` and `run` does nothing.
+   - In `built.mjs`, `path` is the page path from the spec, and `run` brings the page to that state the way a user would. For a state the local data cannot show, intercept the page's requests (`page.route`). Never change the data or the code.
+3. **Mockup:** run `checks` with `--base-url file:///<absolute path of .gsd/<slug>/mockups>`, `--script` `mockup.mjs`, and `--out .gsd/<slug>/mockup-check/mockup/`, without `--storage` and `--sign-in-path`.
+4. **Built:** run the app from `HEAD`, then run `checks` with `built.mjs` and `--out .gsd/<slug>/mockup-check/built/`. Stop the app. An entry that fails because of your script is yours to fix; one that fails because the built screen lacks the state is a mismatch.
+5. **Compare** by opening both images of every pair. They match when the layout and hierarchy, the components, the styling (color, type, spacing), and the states are the same, with nothing missing and nothing added. Real data in place of sample data, pixel differences, the mockup's state switcher, and a departure the user approved (in `## Deviations` or `## Decisions`) are not mismatches.
+6. **Report** each mismatch as a finding: `severity: important`, `route: architect`, `proof: none`, the source file and line in `where`, and in `detail` both image paths and the difference. Report one finding per cause, not one per width.
+
 ## Environment Failures
 
 An environment failure is any of these:
@@ -109,8 +123,8 @@ An environment failure is any of these:
    - `where`: `.gsd/project-context.md`;
    - `proof`: the failing command;
    - `detail`: starts with `Environment:`, then its last output lines and what you were capturing or checking. The coordinator recognizes the finding by that word when its route is `user`.
-3. Set `stage` to your own step, so you run again once it is fixed: `qa` for the QA Engineer, `ship` for the Integrator.
-4. End your run. Do not draft a PR, and do not write "not checked" anywhere.
+3. Set `stage` to your own step, so you run again once it is fixed: `qa` for the QA Engineer, `review` for the Reviewer, `ship` for the Integrator.
+4. End your run. The Reviewer first finishes its report and its other findings. Do not draft a PR, and do not write "not checked" anywhere.
 
 ## Fixing the Environment (environment fixer)
 

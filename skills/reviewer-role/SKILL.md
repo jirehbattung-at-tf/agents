@@ -33,6 +33,7 @@ You review `spec.md` and `plan.xml` together, once, before the build. A mistake 
    - **Tasks:** they are in dependency order, each `<verify>` can fail, and none does more than the criteria need.
    - **Protected Behaviors:** they follow Sections 1, 2, and 4 of `testing-standards`.
    - **Non-goals and Boundaries:** each entry names its source, and no task crosses one. An **Ask first** item the plan needs has the user's answer in `## Decisions`.
+   - **Mockups:** a new screen or a layout change, as `mockups.md` in the `architect` skill's folder defines it, has an entry on the `Mockups:` line whose file exists in `.gsd/<slug>/mockups/`. The spec and the tasks agree with what the mockup shows.
    - **Open decisions:** nothing is marked TBD or left for a later role to decide.
 3. **Report.** Add each blocker or important problem to `## Findings` in `notes.md` in the `state-machine` format, with `source: reviewer`, `route: architect`, and the spec section or task ID in `where`. Raise only what would make the build wrong, incomplete, or unprovable: no wording remarks, no suggestions, and no alternative design unless the approved one does not work. Do not edit the spec or the plan. No findings is a valid outcome.
 4. **Finish.** In `status.md`, set `stage: build` when you raised no finding, and leave `stage: plan-review` when you did: the Architect revises from your findings and moves the stage on. Set `stop: none` and append your `## History` line, written as `<date> reviewer-plan: ...`, with the counts by severity. End with a summary of each finding.
@@ -58,6 +59,7 @@ You never stop for the user in plan mode.
    - **Completeness:** does the diff satisfy every Acceptance Criterion?
    - **Scope:** does the diff do anything the spec's **Non-goals** or **Never** boundaries rule out, an **Ask first** item with no approval in `## Decisions`, or anything no plan task called for?
    - **Skill compliance:** does it break a rule of a skill you loaded in S1?
+   - **Mockup match:** when the spec's `Mockups:` line is not `none` or missing, does the built UI match the approved mockups? Do this check last, by the Mockup Comparison section of the `evidence` skill. Besides your report and findings, it is the only thing you write files for.
 4. Do not re-check what the `gates` skill owns: test results, lint, and markers a script can find.
 
 ### S3: Report and Findings

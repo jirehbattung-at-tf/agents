@@ -18,15 +18,18 @@ Git already records what changed. These files record only what git cannot: what 
   <slug>/
     spec.md                   what was approved
     plan.xml                  the tasks
+    mockups/                  the approved mockups, one HTML file per screen
     status.md                 where the pipeline is, and any open stop
     notes.md                  decisions, deviations, findings, test ledger
     review.md                 the Reviewer's last self review
     pr.md                     the PR draft awaiting ship approval
     checks/                   the QA Engineer's browser checks and their results (never committed)
+    mockup-check/             the Reviewer's captures of each mockup and its built screen
     evidence/                 the Integrator's before and after screenshots
     rfc.md                    the approved RFC (RFC Mode, `repo` location)
   peer-reviews/<slug>.md      Reviewer output for another developer's PR
   proposals/<slug>.md         the Architect's proposal under review, before approval
+  proposals/<slug>/           its mockups, when they are not reviewed in Lavish
 ```
 
 Each feature has its own folder. Folders coexist, so several features can be in progress at once. Finished features stay where they are.

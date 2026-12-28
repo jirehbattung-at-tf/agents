@@ -4,7 +4,7 @@ The Architect reads this file only on the Plannotator proposal route (interactiv
 
 ## Proposal review
 
-1. Write the proposal to `.gsd/proposals/<slug>.md` (create the folder if needed), in Markdown and laid out like the text route: the decision in one line, what you found, the approach and its ranked alternatives, the Protected Behaviors, the PR strategy, then your recommendation. Number any questions.
+1. Write the proposal to `.gsd/proposals/<slug>.md` (create the folder if needed), in Markdown and laid out like the text route: the decision in one line, what you found, the approach and its ranked alternatives, the Protected Behaviors, the PR strategy, the mockup files, then your recommendation. Number any questions.
 2. Run `plannotator annotate .gsd/proposals/<slug>.md --gate --json`. It runs until the user finishes in the browser.
    - In Claude Code, run it as a tracked background command (Bash `run_in_background`), which notifies you when it exits.
    - In Codex, run it in the foreground.

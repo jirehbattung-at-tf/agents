@@ -18,11 +18,11 @@ The repository can live at any path. It is installed into the tools that use it 
 
 | Role | Invoke | What it does | Edits |
 |---|---|---|---|
-| **Architect** | `/architect` | Researches the codebase, proposes an approach, and after you approve, writes the spec and the plan. Accepts a ClickUp task ID or URL as the ticket. Writes RFCs for team review, as a PR or a ClickUp Doc. Also plans every fix that needs a design decision. | `.gsd/`, and RFC Docs in ClickUp |
+| **Architect** | `/architect` | Researches the codebase, proposes an approach, with a mockup for a new screen or a layout change, and after you approve, writes the spec and the plan. Accepts a ClickUp task ID or URL as the ticket. Writes RFCs for team review, as a PR or a ClickUp Doc. Also plans every fix that needs a design decision. | `.gsd/`, and RFC Docs in ClickUp |
 | **Coordinator** | `/coordinator` | Runs the plan through the roles below, runs the gates, and brings you in only at a stop. It routes; it never writes content or answers for you. | Status lines only |
 | **Builder** | run by the coordinator | Implements the plan's tasks, one atomic commit each. Builds only what was planned. | Source code |
 | **QA Engineer** | run by the coordinator | Writes the smallest set of tests that protects what the feature changed, and checks UI behavior signed in, in a real browser. Never edits source. | Tests and browser checks |
-| **Reviewer** | run by the coordinator, or `/reviewer` | Reviews the spec and plan before the build, and the finished branch against its spec. Also reviews another developer's PR against its ticket. | Review files only |
+| **Reviewer** | run by the coordinator, or `/reviewer` | Reviews the spec and plan before the build, and the finished branch against its spec and its approved mockups. Also reviews another developer's PR against its ticket. | Review files only |
 | **Integrator** | run by the coordinator | Checks that the gates passed at the current commit, captures before and after screenshots signed in, drafts the PR, and after you approve, pushes and opens it. | The PR draft only |
 | **PM** | `/pm` | Turns a PRD, rough idea, or approved RFC into prioritized ClickUp tickets. | ClickUp tasks |
 
@@ -53,13 +53,17 @@ Coordinator ──> Reviewer (spec + plan) ──> Architect revises, if needed
 
 | Gate | When | What you decide |
 |---|---|---|
-| **1. Plan approval** | Before anything is written | The approach, and the **Protected Behaviors**: the list of behaviors that must not break. That list is the test budget |
+| **1. Plan approval** | Before anything is written | The approach, the mockups when there are any, and the **Protected Behaviors**: the list of behaviors that must not break. That list is the test budget |
 | **2. Exceptions** | Only when something departs from what you approved | A build deviation or blocker, a change to the test budget, a remediation phase, a finding that came back after its fix |
 | **3. Ship approval** | Before anything is pushed | The PR title and description, and the commits going out |
 
 Roles do not stop to report progress or to re-confirm approved work.
 
 Before the build, a fresh Reviewer reviews the spec and plan once. The Architect revises them from the findings, and comes back to you only when a fix changes something you approved. A small ticket skips this review: one or two tasks, no behavior change, and nothing under Ask first.
+
+### Mockups
+
+A new screen (a page, dialog, drawer, or panel) or a layout change needs a mockup you approve with the plan. Other UI changes, such as a label or spacing, skip it; the Architect says which applies and why. After the build, the Reviewer captures the built screen signed in and compares it with the mockup. A mismatch goes to the Architect like any other finding, so you decide whether to fix it. The captures of both are there for you to compare at ship approval.
 
 ### How fixes are routed
 
@@ -88,6 +92,7 @@ All state lives in a `.gsd/` folder in the project, excluded from git. Each feat
   <slug>/
     spec.md                 what you approved
     plan.xml                the tasks
+    mockups/                the mockups you approved
     status.md               where the pipeline is, and any open stop
     notes.md                decisions, deviations, findings, test ledger
     review.md               the Reviewer's last review
@@ -121,7 +126,7 @@ Git records what changed. These files record only what git cannot: what was appr
 | `testing-standards` | What earns a test, what never does, how strong a test must be, and how tests are pruned and judged. |
 | `review` | The code quality review the Reviewer applies. Also usable on demand. |
 | `git-standards` | Commit message format and the no-AI-attribution rule. |
-| `evidence` | Runs the app in a signed-in headless browser: before and after screenshots for the PR (Integrator), browser checks of UI behavior (QA Engineer), and the environment fixer the coordinator starts when a browser run cannot run. A change with a visible UI does not ship without its screenshots. |
+| `evidence` | Runs the app in a signed-in headless browser: before and after screenshots for the PR (Integrator), browser checks of UI behavior (QA Engineer), the comparison with approved mockups (Reviewer), and the environment fixer the coordinator starts when a browser run cannot run. A change with a visible UI does not ship without its screenshots. |
 | `pr-standards` | The PR title and description format: Summary, Changes, How to Test, and Notes for reviewers when needed. Loaded by the Integrator. |
 | `rfc` | The RFC template and where an RFC is published (a PR in the repo or a ClickUp Doc). Loaded by the Architect in RFC Mode. |
 
@@ -131,7 +136,7 @@ The Architect asks about these once per project and records the answer under `##
 
 | Option | What it turns on |
 |---|---|
-| **Visual alignment** | For UI work, the Architect presents its proposal as a `lavish` review page instead of text. Other proposals open in Plannotator when it is installed, else as text. |
+| **Visual alignment** | For a new screen or a layout change, the Architect presents its proposal and mockups as a `lavish` review page. When off, the mockups open as plain HTML files in your browser. Other proposals open in Plannotator when it is installed, else as text. |
 
 ### On demand
 
