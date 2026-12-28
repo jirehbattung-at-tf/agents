@@ -126,6 +126,7 @@ Rules:
 - `stage` names the step that should run next, not the one that just finished.
 - Only the coordinator writes `runtimes:`, when the user asks for a tool for a role in this feature. It overrides `## Role runtimes` in `project-context.md` for that feature.
 - Only the coordinator writes `## Gates`. It records the last gates run when that run passed: it is replaced on every pass, removed on a failure, and absent until the first pass. `test` and `lint` read `none` when the project has no such command. Warnings are listed one per sub-bullet under `warnings:`, as printed.
+- When the coordinator shows a `route: user` finding, it appends a History line containing `asked user F<n>`, so the ledger still counts it after a later change of route.
 
 ## 7. The Notes File
 
