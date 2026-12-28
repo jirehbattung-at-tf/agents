@@ -41,6 +41,18 @@ const DEBUG_LEFTOVERS = [
   { label: 'unresolved marker', pattern: new RegExp('\\b(?:TO' + 'DO|FIX' + 'ME)\\b') },
 ];
 
+// Copy or a value that was never made final. Only the user can say whether it is.
+const PLACEHOLDER_COPY = new RegExp(
+  [
+    '\\b(?:dra' + 'ft|place' + 'holder) (?:copy|text|wording)\\b',
+    '\\bfor ' + 'QA\\b',
+    '\\bto be con' + 'firmed\\b',
+    '\\bTB' + '[CD]\\b',
+    '\\blorem ' + 'ipsum\\b',
+  ].join('|'),
+  'i',
+);
+
 // Rule Zero of the git-standards skill.
 const ATTRIBUTION = [
   /co-authored-by:.*\b(claude|anthropic|copilot|openai|chatgpt|gpt|gemini|cursor|codex|ai)\b/i,
@@ -183,6 +195,18 @@ export function runGates({ cwd = process.cwd(), base, test, lint, protectedPaths
           });
         }
       }
+      if (PLACEHOLDER_COPY.test(text)) {
+        failures.push({
+          check: 'placeholder-copy',
+          title: `Copy marked as not final in ${file}`,
+          severity: 'important',
+          route: 'user',
+          where: `${file}:${line}`,
+          file,
+          text: text.trim(),
+          detail: `This branch added: \`${text.trim()}\`. Is this final?`,
+        });
+      }
     }
   }
 
@@ -243,7 +267,7 @@ function formatFinding(number, failure) {
 /**
  * Appends failures to the `## Findings` section of the notes file, after
  * classifying each against the findings already there. Location-keyed checks
- * (skip-marker, debug-leftover: file + added-line text; ai-attribution: commit)
+ * (skip-marker, debug-leftover, placeholder-copy: file + added-line text; ai-attribution: commit)
  * are matched whatever the finding's status:
  *   accepted by user             -> honored: nothing is written
  *   open or planned              -> already recorded: nothing is written
@@ -280,10 +304,11 @@ export function appendFindings(notesPath, failures) {
     })
     .filter(Boolean);
 
-  const locationKeyed = new Set(['skip-marker', 'debug-leftover', 'ai-attribution']);
+  const lineKeyed = new Set(['skip-marker', 'debug-leftover', 'placeholder-copy']);
+  const locationKeyed = new Set([...lineKeyed, 'ai-attribution']);
   const matches = (entry, failure) => {
     if (!entry.block.includes(`- proof: gate check ${failure.check}\n`)) return false;
-    if (failure.check === 'skip-marker' || failure.check === 'debug-leftover') {
+    if (lineKeyed.has(failure.check)) {
       return entry.where.replace(/:\d+$/, '') === failure.file && entry.block.includes('`' + failure.text + '`');
     }
     return entry.where === failure.where;

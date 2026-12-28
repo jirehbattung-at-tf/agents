@@ -13,6 +13,7 @@ const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'gates.mj
 const SKIPPED_TEST = "it.sk" + "ip('adds numbers', () => {});";
 const CONSOLE_CALL = 'console.' + "log('debugging');";
 const MARKER_COMMENT = '// TO' + 'DO: remove this';
+const PLACEHOLDER_COMMENT = '// Dra' + 'ft copy: the fix text is checked later.';
 const ATTRIBUTION_TRAILER = 'Co-Authored-' + 'By: Claude <noreply@example.com>';
 
 // An empty file, not os.devNull: Git for Windows cannot read `\\.\nul` as a config file.
@@ -141,6 +142,48 @@ test('does not treat a skip method in source code or debug words in prose as hit
 
   assert.equal(result.status, 0);
   assert.deepEqual(result.failures, []);
+});
+
+test('flags copy marked as not final on added lines and routes it to the user, but not ordinary words or prose', () => {
+  const cwd = repo({ 'src/old.js': `${PLACEHOLDER_COMMENT}\n` });
+  const placeholders = [
+    PLACEHOLDER_COMMENT,
+    "const intro = 'Place" + "holder text';",
+    '// Wording for ' + 'QA',
+    "const fee = 'To be con" + "firmed';",
+    '// Limit: TB' + 'D',
+    '// Limit: TB' + 'C',
+    "const body = 'Lorem ip" + "sum dolor';",
+  ];
+  const ordinary = ["const status = 'draft';", '<input placeholder="Text" />', 'const copy = draftCopy;', "const label = 'Confirmed';"];
+  write(cwd, 'src/old.js', `${PLACEHOLDER_COMMENT}\nexport const two = 2;\n`);
+  write(cwd, 'src/copy.js', [...placeholders, ...ordinary, ''].join('\n'));
+  write(cwd, 'docs/guide.md', `${PLACEHOLDER_COMMENT}\n`);
+  commit(cwd, 'feat: add copy');
+
+  const result = gates(cwd);
+
+  assert.equal(result.status, 1);
+  assert.deepEqual(
+    result.failures.map((f) => `${f.check} ${f.where} ${f.route}`),
+    placeholders.map((_, i) => `placeholder-copy src/copy.js:${i + 1} user`),
+  );
+});
+
+test('--notes honors marked copy the user accepted as final', () => {
+  const cwd = repo();
+  write(cwd, 'src/copy.js', `${PLACEHOLDER_COMMENT}\n`);
+  commit(cwd, 'feat: add copy');
+  const notes = path.join(cwd, 'notes.md');
+
+  const first = gates(cwd, '--notes', notes);
+  fs.writeFileSync(notes, fs.readFileSync(notes, 'utf8').replace('- status: open', '- status: accepted by user'));
+  const second = gates(cwd, '--notes', notes);
+
+  assert.deepEqual(first.findings, [1]);
+  assert.equal(second.status, 0);
+  assert.deepEqual(second.findings, []);
+  assert.deepEqual(second.warnings.map((w) => w.check), ['placeholder-copy']);
 });
 
 test('in a test file, flags framework skip markers but not a skip call on another object', () => {

@@ -169,7 +169,7 @@ Every problem one role raises for another is a finding in `notes.md`:
 
 Whoever raises a finding sets its `route`. A finding from the plan review always takes `route: architect`. For every other finding, apply these rules in order and take the first that matches:
 
-1. **`user`** - AI attribution in the branch's commit history (no role rewrites history), a failed push or PR creation, or a finding that repeats an earlier one which was already resolved or answered.
+1. **`user`** - AI attribution in the branch's commit history (no role rewrites history), a `placeholder-copy` gate failure (only the user knows whether the copy is final), a failed push or PR creation, or a finding that repeats an earlier one which was already resolved or answered.
 2. **`environment`** - a browser run of the `evidence` skill could not run because of the local environment: the app did not start or answer, the session is missing or expired, or the browser is not installed. Fixed by the environment fixer, never by changing the work.
 3. **`qa`** - the finding concerns test code only: a `[Test Quality]` finding, a skip this branch introduced, or a protected behavior with no test.
 4. **`direct`** - all three of these hold:

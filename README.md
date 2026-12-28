@@ -71,7 +71,7 @@ Every problem a role raises is a **finding** with a route. The first rule that m
 
 | Route | When | Who fixes it |
 |---|---|---|
-| `user` | AI attribution in commit history, or a finding that came back after its fix | You decide |
+| `user` | AI attribution in commit history, copy still marked as a placeholder, or a finding that came back after its fix | You decide |
 | `qa` | The finding concerns test code only | QA Engineer |
 | `direct` | It names the exact location to change, changes no protected behavior, and a failing test or gate check already proves it | Builder, with no re-planning |
 | `architect` | Everything else | Architect plans a phase, you approve it, Builder builds it. Before the build, the Architect revises the plan in place |
@@ -120,7 +120,7 @@ Git records what changed. These files record only what git cannot: what was appr
 | Skill | Description |
 |---|---|
 | `state-machine` | The `.gsd/` layout, the status and notes files, finding routes, and the stop protocol. Loaded by every role. |
-| `gates` | The mechanical checks as a script: test and lint commands, skip markers and debug leftovers on added lines, AI attribution in commits, protected files, branch freshness. |
+| `gates` | The mechanical checks as a script: test and lint commands, skip markers, debug leftovers, and placeholder copy on added lines, AI attribution in commits, protected files, branch freshness. |
 | `grilling` | The Architect's interview before it proposes, one round of numbered questions at a time. Also usable on demand ("grill me"). From Matt Pocock's skills (MIT). |
 | `simplicity-standards` | What simpler code means. Loaded by the Builder's simplification pass and the `review` skill. |
 | `testing-standards` | What earns a test, what never does, how strong a test must be, and how tests are pruned and judged. |
