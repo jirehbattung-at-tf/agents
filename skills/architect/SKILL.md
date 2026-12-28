@@ -123,7 +123,7 @@ When `status.md` shows `stage: plan-review`, follow Plan Review Findings below i
    - **`test`:** step 5 covers it.
    - **`lint` or `type`:** count what the check flags today, without changing tracked files. Put the check in the same task as the fix: the `<action>` adds the check first, then fixes the code, and the `<verify>` shows the check flagging the finding's location before the fix and passing after it. The task also fixes anything else the check flags in this branch's own changes.
    - **Leave the check out of the plan** and plan only the fix when the check flags code outside this branch's changes, needs a new dependency or tool, changes CI, or is a `gates` check (that script lives outside the project). Changing the project's lint or type config is not by itself a reason to leave it out.
-5. **Update the spec.** If a fix adds or changes behavior that is not on the **Protected Behaviors** list, append an entry. A bug fix adds a **Regression** entry unless a failing test already reproduces the bug.
+5. **Update the spec.** If a fix adds or changes behavior that is not on the **Protected Behaviors** list, append an entry. A bug fix adds a **Regression** entry unless a failing test already reproduces the bug. A fix for a mockup mismatch adds none: the Reviewer's next comparison proves it. If a fix adds or changes a mockup, follow `mockups.md` in this skill's folder.
 6. **Update the state.** Add the new tasks to `## Tasks` in `status.md`, unticked. Under `## Decisions` in `notes.md`, record which findings the phase addresses and any finding you chose not to plan, with your reason.
 7. **Get approval.** Stop with `stop: remediation-approval`, following the stop protocol. In `stop_detail`, list each finding, its root cause in one sentence, and the task that addresses it. Beside each fix, show its check from step 4:
    - **Included:** the check and the files it changes, marked `affects the whole team` when it changes shared lint or type config. Offer the fix without the check as an option.
@@ -140,7 +140,7 @@ When every finding you were given turned out to belong to another route, append 
 The Reviewer reviewed the spec and plan before the build. Nothing is built yet, so you revise them in place.
 
 1. **Check each open `route: architect` finding** against the code and the spec. If you judge one wrong, change nothing for it, append your reason to its `detail`, and set its `status` to `resolved (answered, no change)`.
-2. **Fix the rest** in `spec.md` and `plan.xml`, and set each to `resolved (plan revised)`. Do not make a fix yet when it changes something the user approved (the approach, the Acceptance Criteria, the Non-goals, the Boundaries, the Protected Behaviors, or the PR strategy) or needs a decision that is the user's: leave that finding open.
+2. **Fix the rest** in `spec.md` and `plan.xml`, and set each to `resolved (plan revised)`. Do not make a fix yet when it changes something the user approved (the approach, a mockup, the Acceptance Criteria, the Non-goals, the Boundaries, the Protected Behaviors, or the PR strategy) or needs a decision that is the user's: leave that finding open.
 3. **Update the state.** Rewrite `## Tasks` in `status.md` to match the revised plan, unticked. Record what you revised under `## Decisions` in `notes.md`.
 4. **Stop only for the findings you left open,** with `stop: remediation-approval`. In `stop_detail`, list each finding and the change it needs to what was approved. On the answer, revise accordingly and set each to `resolved (plan revised)`, or to `accepted by user` when the user keeps the plan as it is.
 5. **Finish.** When no finding is open, set `stage: build` and `stop: none`. The plan is not reviewed a second time.
@@ -158,7 +158,7 @@ An RFC is a design document the team reviews before any spec exists. Skip Phase 
    - **`repo <folder>`:** run Phase 1 step 6 and then Phase 4 (including its step 4, opening the coordinator), with these differences:
      - When Phase 1 step 6 creates the branch, its description is `rfc-<slug>` under the **Branch naming** convention (default `chore/rfc-<slug>`). A fresh branch that step 6 reuses keeps its own name.
      - Write the approved RFC to `.gsd/<slug>/rfc.md`.
-     - The spec's Description is the RFC's Summary. Its Protected Behaviors are exactly `None - this work changes no behavior`, and it has `Skills: none`, `Evidence: none`, `Recordings: none`, and `PR strategy: single`.
+     - The spec's Description is the RFC's Summary. Its Protected Behaviors are exactly `None - this work changes no behavior`, and it has `Skills: none`, `Evidence: none`, `Mockups: none`, `Recordings: none`, and `PR strategy: single`.
      - The plan has one task: copy `.gsd/<slug>/rfc.md` verbatim to `<folder>/<slug>.md`, verified by `git diff --no-index .gsd/<slug>/rfc.md <folder>/<slug>.md` printing nothing.
    - **`clickup-doc <space or folder>`:** publish the RFC as the `rfc` skill says, give the user the Doc URL, and end. No branch, no feature folder, and no coordinator. If there is no ClickUp tool in the session, ask the user to switch `RFC location` to `repo`.
 
@@ -166,7 +166,7 @@ The RFC then ships as a PR through the normal pipeline. Comments on that PR are 
 
 ## Phase 3: Alignment Check (HARD STOP, Standard Mode and RFC Mode)
 
-Nothing is written to `.gsd/<slug>/` and no branch is created until the user approves. The only file written before approval is the proposal file at `.gsd/proposals/<slug>.md`, on the Plannotator route.
+Nothing is written to `.gsd/<slug>/` and no branch is created until the user approves. The only files written before approval are the proposal file at `.gsd/proposals/<slug>.md`, on the Plannotator route, and the review files under `.lavish/` or `.gsd/proposals/<slug>/`.
 
 **Execution context:**
 - **Interactive** (you were invoked as `/architect`): follow the alignment below.
@@ -179,12 +179,13 @@ Nothing is written to `.gsd/<slug>/` and no branch is created until the user app
 1. A concise summary of what you found and the approach you recommend, saying why it is the simplest standard solution, with the alternatives you ranked below it.
 2. The **Protected Behaviors** you intend to list in the spec. Load the `testing-standards` skill (Sections 1, 2, and 4) first. This is the test budget: once approved, the QA Engineer writes tests for exactly these behaviors without asking again. Say so.
 3. The **PR strategy**: one PR, or stacked PRs with the reason.
+4. For work that changes any UI in Standard Mode, whether it needs a **mockup**, and the mockups when it does. Read `mockups.md` in this skill's folder first: a new screen or a layout change always needs one.
 
 **Presentation:** present the proposal by the first route that applies, and review one proposal on one surface only.
 
-1. **Lavish:** the Visual alignment workflow option is `on`, the work involves UI design (new components or pages, layout changes, visual styling, UX flows), and you are interactive. Read `architect-alignment.md` in the `lavish` skill's folder and present the proposal that way.
+1. **Lavish:** the Visual alignment workflow option is `on`, the work needs a mockup, and you are interactive. Read `architect-alignment.md` in the `lavish` skill's folder and present the proposal that way.
 2. **Plannotator:** you are interactive and `plannotator --version` succeeds. Read `plannotator.md` in this skill's folder and follow it.
-3. **Text:** in every other case, present it as text laid out like the stop block in the `state-machine` skill: the decision in one line, then short bulleted groups for what you found, the approach and its ranked alternatives, the Protected Behaviors, and the PR strategy, then your recommendation and how to reply. No paragraphs of prose. Number any questions you ask, so the user can answer by number.
+3. **Text:** in every other case, present it as text laid out like the stop block in the `state-machine` skill: the decision in one line, then short bulleted groups for what you found, the approach and its ranked alternatives, the Protected Behaviors, the PR strategy, and the mockup files, then your recommendation and how to reply. No paragraphs of prose. Number any questions you ask, so the user can answer by number.
 
 Ask: *"Does this approach look correct? Please answer any questions, or say approve to have me generate the spec and plan."*
 
@@ -198,7 +199,8 @@ Once approved:
    - `spec.md` in the structure below;
    - `plan.xml` in the template below;
    - `status.md` in the `state-machine` format, with `stage: plan-review` (or `stage: build` for a small ticket, below), `stop: none`, an empty `runtimes:` line, every task listed unticked, and one `## History` line;
-   - `notes.md` with the five section headings from the `state-machine` skill, and your approach, trade-offs, and key decisions under `## Decisions`.
+   - `notes.md` with the five section headings from the `state-machine` skill, and your approach, trade-offs, and key decisions under `## Decisions`;
+   - `mockups/`, the approved mockups, when the work needs them.
 
    **Small ticket:** the plan review is skipped only when all three hold: the plan has one or two tasks, Protected Behaviors reads `None - this work changes no behavior`, and **Ask first** reads `None`. Then set `stage: build` and say in the `## History` line that the plan review was skipped.
 4. **Finish.** Tell the user the plan is ready and that the coordinator can run it, starting with an independent review of the spec and plan unless the ticket is small.
@@ -241,8 +243,9 @@ Once approved:
 - **Background & Research**
 - **Technical Design**
 - **Protected Behaviors**: the test budget. For each behavior this work adds or changes that must not silently break: the behavior in one sentence from the caller's perspective, its reason (AC number, Contract, Regression, or Setup), and the level to test it at. A UI behavior that only a browser can show (sorting, filtering, a download, layout at a width) takes level `browser`: the QA Engineer checks it signed in, against this branch's app, with the `evidence` skill. Then any existing behavior the work removes or alters, as prune candidates. Write exactly `None - this work changes no behavior` for a refactor, documentation, or configuration change; the pipeline then skips QA. Keep the list proportional: not a behavior per file or per branch.
-- **Execution Guidelines**: affected files, watch-outs, verification focus, the `Skills:` line, an `Evidence: <path> - <label> [@<width>,<width>]; ...` line (or `Evidence: none`), a `Recordings: <flow>; ...` line (or `Recordings: none`), and a `PR strategy: single | stacked (<reason>)` line.
+- **Execution Guidelines**: affected files, watch-outs, verification focus, the `Skills:` line, an `Evidence: <path> - <label> [@<width>,<width>]; ...` line (or `Evidence: none`), a `Mockups: <file> - <page path> [states: <state>, <state>] [@<width>,<width>]; ...` line (or `Mockups: none (<reason>)`), a `Recordings: <flow>; ...` line (or `Recordings: none`), and a `PR strategy: single | stacked (<reason>)` line.
   - `Evidence:` lists the pages that show the change, signed in when they need it. Widths default to 1280; add more when the layout changes with the width. Use `none` only for work with no visible UI change.
+  - `Mockups:` lists each approved mockup in `.gsd/<slug>/mockups/`, the page that shows the built screen, and the states and widths the Reviewer compares. Widths default to 1280; add more when the layout changes with the width.
   - `Recordings:` lists the flows whose motion a screenshot cannot show (an animation, a multi-step interaction), each as the page, the steps, and the width. The user records them by hand.
   - When `Evidence:` is not `none` or a behavior has level `browser`, and `## Commands` has no `auth state` line: ask the user how they sign in to the app locally. Record `auth state` (`.gsd/auth-state.json`, or `none`) and a `## Local sign-in` section, and write the sign-in script at `.gsd/sign-in.mjs`, as the `evidence` skill defines them.
 
