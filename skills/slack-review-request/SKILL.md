@@ -31,6 +31,8 @@ _For QA_ - <@QA>, these are merged and ready for QA testing
 
 ## Rules
 
+- Leave out a stacked PR (its base is another PR's branch) and any draft PR, and tell the user which
+  you left out. Review is requested once the PR targets the main branch and its CI has passed.
 - Omit "For QA" when nothing is merged.
 - Add the business sign-off person as a sub-bullet when the PR changes business or payout
   logic, or clipper-facing copy.

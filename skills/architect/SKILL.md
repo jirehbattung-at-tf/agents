@@ -71,6 +71,7 @@ In Investigation & Recovery and in Remediation:
    - **On a branch other than `<base-branch>` that has no `.gsd/<slug>/` folder and no commits of its own** (`git log <base-ref>..HEAD` is empty, with the base ref as `state-machine` Section 3 defines it): this is a fresh branch made for this work, typically a new worktree. Use it. Its slug is the feature's slug.
    - **On a branch other than `<base-branch>` that has its own commits or its own folder:** do not assume it is related. Tell the user which branch you are on and ask whether this work belongs on it or on a new branch from `<base-branch>`. Wait for the answer.
    - **On `<base-branch>`:** deduce a branch name from the **Branch naming** convention (by default `feature/`, `fix/`, or `chore/` plus a kebab-case short description). You create it in Phase 4, after approval.
+   - **Work stacked on another feature's open PR** (the user or that feature's `## Decisions` says so): `<base-branch>` here and in Phases 2 and 4 is the parent's branch, and so is the spec's **Base Branch**.
 7. **Recovery modes only:** read `status.md` and `notes.md` of the active feature before anything else. Never re-plan work that `status.md` shows as done.
 
 ## Phase 2: Mandatory Codebase Investigation (Standard Mode and RFC Mode)
@@ -202,6 +203,8 @@ Once approved:
    - `status.md` in the `state-machine` format, with `stage: plan-review` (or `stage: build` for a small ticket, below), `stop: none`, empty `runtimes:` and `reviewed:` lines, every task listed unticked, and one `## History` line;
    - `notes.md` with the five section headings from the `state-machine` skill, and your approach, trade-offs, and key decisions under `## Decisions`;
    - `mockups/`, the approved mockups, when the work needs them.
+
+   **Stacked PRs:** each PR is its own feature, with its own branch, folder, spec, plan, and full pipeline run, so that QA, the gates, and the review run on every branch. Write the files for the first PR only, and list the later ones under `## Decisions`. Tell the user to run `/architect` for each later one once the PR below it is open.
 
    **Small ticket:** the plan review is skipped only when all three hold: the plan has one or two tasks, Protected Behaviors reads `None - this work changes no behavior`, and **Ask first** reads `None`. Then set `stage: build` and say in the `## History` line that the plan review was skipped.
 4. **Finish.** Tell the user the plan is ready and that the coordinator can run it, starting with an independent review of the spec and plan unless the ticket is small.

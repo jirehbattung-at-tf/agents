@@ -61,6 +61,17 @@ Roles do not stop to report progress or to re-confirm approved work.
 
 Before the build, a fresh Reviewer reviews the spec and plan once. The Architect revises them from the findings, and comes back to you only when a fix changes something you approved. A small ticket skips this review: one or two tasks, no behavior change, and nothing under Ask first.
 
+### Changes after the PR is open
+
+After a late commit, a fix, or a merge from main, review only what is new:
+
+- `/reviewer late` runs one Reviewer over the commits since the last review, and nothing else. For a merge it reads only what was changed by hand, and it checks that every changed test expectation is right. It pushes nothing.
+- `/coordinator` on the same branch runs the gates, the same late review, and then the usual ship approval before it pushes.
+
+### Stacked PRs
+
+Each stacked branch is its own feature, with its own folder and its own QA, gates, and review. Its PR opens as a draft. After the PR below it merges, merge the new base into the branch and run `/coordinator`: at your ship approval the Integrator retargets the PR, pushes, and marks it ready, so CI runs before you ask for review.
+
 ### Mockups
 
 A new screen (a page, dialog, drawer, or panel) or a layout change needs a mockup you approve with the plan. Other UI changes, such as a label or spacing, skip it; the Architect says which applies and why. After the build, the Reviewer captures the built screen signed in and compares it with the mockup. A mismatch goes to the Architect like any other finding, so you decide whether to fix it. The captures of both are there for you to compare at ship approval.

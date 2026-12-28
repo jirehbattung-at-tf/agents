@@ -34,7 +34,7 @@ Where the values come from:
 
 | Flag | Source |
 |---|---|
-| `--base` | The **Base Branch** in `.gsd/<slug>/spec.md`, as a plain branch name. The script compares with `origin/<base>`, after a best-effort fetch, when that ref exists, else with the local base |
+| `--base` | The **Base Branch** in `.gsd/<slug>/spec.md`, as a plain branch name. For a stacked branch whose parent has merged, the branch the parent merged into (`state-machine` Section 3). The script compares with `origin/<base>`, after a best-effort fetch, when that ref exists, else with the local base |
 | `--test`, `--lint` | The `## Commands` section of `.gsd/project-context.md`. Omit the flag when the entry is `none` |
 | `--protected` | The **Protected files** entry of `## Conventions` in `.gsd/project-context.md`, comma-separated. Omit when there are none |
 | `--notes` | Always pass it. The script records its own findings, so no role has to restate them |
