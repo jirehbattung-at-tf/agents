@@ -153,11 +153,14 @@ Every problem one role raises for another is a finding in `notes.md`:
 - route: direct | architect | qa | environment | user | none
 - where: <file>:<line>
 - proof: <failing test name, gate check name, or none>
+- catchable-by: <lint | type | test | gates> - <the specific rule, type, test, or check>, or none
 - status: open | planned (<task id>) | resolved (<commit hash>) | resolved (plan revised) | resolved (answered, no change) | resolved (environment) | accepted by user
 - detail: <what is wrong, expected versus actual>
 ```
 
 `planned` means the Architect has put the fix into an approved plan task; only `open` findings are routed. `<n>` is the next unused number in the file. A finding must be locatable from `where` without re-scanning the code.
+
+`catchable-by` names the cheapest automatic check that would have caught the problem. The Reviewer writes it in self mode; other findings leave the line out. The Architect adds the named check when it plans the fix. A finding fixed without a fix plan (`direct` or `qa`) gets no added check.
 
 ### Routes
 
