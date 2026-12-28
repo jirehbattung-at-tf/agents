@@ -49,7 +49,7 @@ Repeat until a row tells you to wait or to finish. After each role ends, re-read
 | # | Condition | Action |
 |---|---|---|
 | 1 | `stop` is not `none` | Show `stop_detail` verbatim. Wait for the user. Pass the answer verbatim, in the `Resume` instruction, to a fresh instance of the role that raised the stop |
-| 2 | An open finding has `route: user` | Show that finding verbatim. Wait. Then record exactly what the user decided on its `status` line (`accepted by user`, or `resolved (<commit hash>)` when the user fixed it themselves and a re-run of the gates, as Running the Gates describes, confirms it), or change its `route` to the one the user chose. Nothing else |
+| 2 | An open finding has `route: user` | Append the History line `- <date> coordinator: asked user F<n>`. Show that finding verbatim. Wait. Then record exactly what the user decided on its `status` line (`accepted by user`, or `resolved (<commit hash>)` when the user fixed it themselves and a re-run of the gates, as Running the Gates describes, confirms it), or change its `route` to the one the user chose. Nothing else. For a failed push or PR creation, or an environment finding, see the notes below |
 | 3 | An open blocker finding has `route: environment` | Environment fixer (see Starting the Environment Fixer). Tell the user in one line which finding it fixes, from its title. The role that raised the finding set its own stage, so it runs again after the fix |
 | 4 | An open blocker or important finding has `route: architect` | Architect, Remediation Mode. It ends on a `remediation-approval` stop (row 1) |
 | 5 | An open blocker or important finding has `route: direct` | Builder, instruction "fix direct findings" |
@@ -65,6 +65,9 @@ Notes on the loop:
 
 - Suggestions are never routed. Ignore findings with `severity: suggestion`.
 - After a fix by the Builder or the QA Engineer, the stage they set sends the work back through the later steps (QA re-verification where tests exist, then gates, then the Reviewer). Do not skip a step because it passed before the fix.
+- **A stop cleared without you:** after each role ends, read the `## History` lines it added. If a `stop <type>` line among them is followed by another line from the same run, the stop was answered inside that run and never went through row 1. Do not take the next row. Show the user both lines verbatim, ask whether that answer was theirs, and wait. Continue only when they confirm it; otherwise tell them the run's later changes rest on an answer they did not give, and wait for their direction.
+- **A failed push or PR creation** is a `source: integrator`, `route: user` finding at `stage: ship`. When the user says the cause is fixed, or that they opened the PR themselves, set its `status` to `resolved (answered, no change)`, leave `stage: ship`, and run no gates. Until then it stays open; never record it as `accepted by user`. Row 11 then starts the Integrator at Run 1: its Readiness checks send a changed commit back to the gates and the Reviewer, and it needs a new `ship-approval` before it pushes again.
+- **An environment finding sent to the user** has `route: user` and a `detail` that starts with `Environment:`. When the user says the environment is fixed, set its `status` to `resolved (environment)`, leave `stage` as it is, and run no gates: the role that raised it runs again, which is the check. Until then it stays open; never record it as `accepted by user`, because a required browser run is never skipped.
 - **No progress guard:** if the same row fires three times in a row without `status.md` or the findings changing in between, stop and tell the user what is repeating. Do not keep spending runs.
 - **Running the gates.** Every gates run, here and in row 2, follows these steps:
   1. `git status --porcelain` must print nothing outside `.gsd/`. If it prints something, do not run the gates: show the user the files, wait, and check again after they answer. Do not commit, discard, or stash anything yourself.
@@ -226,6 +229,7 @@ orca terminal send --terminal <handle> --text '$<skill> Feature: <slug> Branch: 
 orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 540000 --json
 ```
 
+- Wait only with this command. Do not poll `status.md` for a pattern of your own: a line that only mentions the role (`routed to architect`) matches at once, every wait returns within a second, and a role that has just started looks stalled. Judge how long a role has run from the pane's own timer, never from how many waits you made, and never end or restart a working role because it seems slow: tell the user and let them decide.
 - Exit 0 means the pane is idle, not that the role succeeded. Re-read `status.md` and the findings, and take the next row of the loop from them.
 - Exit 1 with `error.code` `timeout` means it is still working. Before waiting again, run `orca worktree ps --agent-wait --json` and find the row whose `address` is the handle. If its `state` is `waiting`, the role is stuck on a question in its own pane, which no role should ask. Tell the user which pane it is, and wait for them.
 - If the pane is idle and the role has not added a `## History` line, wait on the same handle once more before treating it as a role that ended without updating `status.md`.

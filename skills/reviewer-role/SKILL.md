@@ -31,8 +31,8 @@ If you cannot tell which applies, ask before doing anything.
 
 ### S2: Review
 
-1. Extract the branch's own changes with three dots, excluding generated files:
-   `git diff <base-branch>...HEAD -- . ':(exclude)package-lock.json' ':(exclude)yarn.lock' ':(exclude)pnpm-lock.yaml' ':(exclude)dist/*' ':(exclude)build/*'`
+1. Extract the branch's own changes with three dots against the base ref, as `state-machine` Section 3 defines it, excluding generated files:
+   `git diff <base-ref>...HEAD -- . ':(exclude)package-lock.json' ':(exclude)yarn.lock' ':(exclude)pnpm-lock.yaml' ':(exclude)dist/*' ':(exclude)build/*'`
 2. Follow the `review` skill against that diff. The spec's Acceptance Criteria are the intent to validate against, so do not ask the clarifying questions in its Step 2.
 3. Also check:
    - **Completeness:** does the diff satisfy every Acceptance Criterion?
@@ -77,8 +77,8 @@ You must evaluate the actual state of the local git branch.
 
 1. Determine the base branch from the PR metadata or the user's context.
 2. Run `git branch --show-current`. If the current branch is not the PR's head branch, **HALT** and ask the user to check it out (for example `gh pr checkout <number>`). Do not switch branches yourself.
-3. Extract the diff, excluding large or generated files:
-   `git diff <base-branch>...HEAD -- . ':(exclude)package-lock.json' ':(exclude)yarn.lock' ':(exclude)pnpm-lock.yaml' ':(exclude)dist/*' ':(exclude)build/*'`
+3. Extract the diff against the base ref, as `state-machine` Section 3 defines it for that base branch, excluding large or generated files:
+   `git diff <base-ref>...HEAD -- . ':(exclude)package-lock.json' ':(exclude)yarn.lock' ':(exclude)pnpm-lock.yaml' ':(exclude)dist/*' ':(exclude)build/*'`
 
 ### P3: Analysis
 

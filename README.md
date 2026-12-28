@@ -330,10 +330,20 @@ Each new workspace then gets `.gsd` as a link to the primary checkout's folder (
 
 ---
 
+## Ledger
+
+`skills/state-machine/scripts/ledger.mjs` turns a project's `.gsd/` histories into numbers: per feature, the review rounds, stops by type, findings by source and severity, and findings sent to you. A finding counts as sent to you once per feature when it has `route: user`, was `accepted by user`, or was shown by the coordinator (its `asked user F<n>` History line), even if it was rerouted later. Run it from the project root:
+
+```bash
+node <path to this repository>/skills/state-machine/scripts/ledger.mjs [--gsd .gsd] [--json]
+```
+
+---
+
 ## Tests
 
 The scripts have tests. The role and skill files are verified by running a ticket through the pipeline.
 
 ```bash
-node --test scripts/install.test.mjs skills/gates/scripts/gates.test.mjs skills/state-machine/scripts/gsd-setup.test.mjs
+node --test scripts/install.test.mjs skills/gates/scripts/gates.test.mjs skills/state-machine/scripts/gsd-setup.test.mjs skills/state-machine/scripts/ledger.test.mjs
 ```

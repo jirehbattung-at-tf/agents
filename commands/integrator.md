@@ -20,6 +20,9 @@ Rules:
   pass or the tree is not clean. Then relay its summary and tell the user to run
   `/coordinator`, which runs the gates and the Reviewer again. Still do not run the gates
   inline.
-- When it reports back, relay the PR URL (or the manual fallback) and every warning.
+- A failed push or PR creation ends the second run at `stage: ship` with an open
+  `route: user` finding. Show the finding verbatim and tell the user to run `/coordinator`
+  once the cause is fixed: it records their answer and starts the Integrator again.
+- When it reports back, relay the PR URL and every warning.
 
 The user's request: $ARGUMENTS

@@ -188,6 +188,6 @@ No findings. Changes meet all quality standards reviewed.
 
 - Do not autonomously edit source files. Describe the fix; the developer decides whether to apply it.
 - Do not run the test suite, make commits, or push changes.
-- Do not read credential files, `.env` files, or files listed in `.gitignore`.
+- Do not read credential files, `.env` files, or other gitignored files, except the workflow's own `.gsd/` state.
 - Do not flag test pass/fail, lint status, or build status - those are mechanical gates owned by the `gates` skill.
 - One finding per bullet. No paragraphs per finding.
