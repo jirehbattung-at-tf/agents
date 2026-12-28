@@ -18,7 +18,7 @@ The Architect reads this file only on the Plannotator proposal route (interactiv
 
 ## Diff review
 
-Run `plannotator review --base <base-branch>`, with the same long-running rules as step 2 above. Hand the feedback to Remediation Mode step 1 in `SKILL.md`. An approval (LGTM) message, or "Review session closed without feedback", means there is nothing to record.
+Run `plannotator review --base <base-ref>` (the base ref as `state-machine` Section 3 defines it), with the same long-running rules as step 2 above. Hand the feedback to Remediation Mode step 1 in `SKILL.md`. An approval (LGTM) message, or "Review session closed without feedback", means there is nothing to record.
 
 ## Privacy
 

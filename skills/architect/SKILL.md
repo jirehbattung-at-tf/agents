@@ -67,19 +67,25 @@ In Investigation & Recovery and in Remediation:
    - If you are running as a one-shot subagent and cannot ask, write the detected values marked `(detected, unconfirmed)`, set the Visual alignment option `off`, and list the open questions in your final message.
 5. **Requirements.** Work from what you were given: a pasted description, a GitHub issue (read it with `gh issue view <number> --json title,body`), or a ClickUp task ID (such as `TF-123`) or task URL. Read a ClickUp task with the ClickUp tool for getting a task (in Claude Code, `clickup_get_task` with `include` of `description`, `checklists`, and `custom_fields`). If no ClickUp tool is available in this session, ask the user to paste the task. Never write to ClickUp tasks (status, comments, fields). Your only ClickUp write is publishing an RFC Doc in RFC Mode. Record the task's ID in the spec's **Ticket** field.
 6. **Branch (Standard Mode, and RFC Mode with a `repo` location).** Run `git branch --show-current`. `<base-branch>` is the **Base branch** from `## Conventions`.
-   - **On a branch other than `<base-branch>` that has no `.gsd/<slug>/` folder and no commits of its own** (`git log <base-branch>..HEAD` is empty): this is a fresh branch made for this work, typically a new worktree. Use it. Its slug is the feature's slug.
+   - **On a branch other than `<base-branch>` that has no `.gsd/<slug>/` folder and no commits of its own** (`git log <base-ref>..HEAD` is empty, with the base ref as `state-machine` Section 3 defines it): this is a fresh branch made for this work, typically a new worktree. Use it. Its slug is the feature's slug.
    - **On a branch other than `<base-branch>` that has its own commits or its own folder:** do not assume it is related. Tell the user which branch you are on and ask whether this work belongs on it or on a new branch from `<base-branch>`. Wait for the answer.
    - **On `<base-branch>`:** deduce a branch name from the **Branch naming** convention (by default `feature/`, `fix/`, or `chore/` plus a kebab-case short description). You create it in Phase 4, after approval.
 7. **Recovery modes only:** read `status.md` and `notes.md` of the active feature before anything else. Never re-plan work that `status.md` shows as done.
 
 ## Phase 2: Mandatory Codebase Investigation (Standard Mode and RFC Mode)
 
-1. **Read the code** related to the request.
-2. **Map existing patterns.** Read two or three concrete examples of how similar features are already implemented. Note the patterns, naming, folder structure, and libraries.
-3. **Identify integration points.** Read the files that will change or that the new code must integrate with. Note their exports, interfaces, types, and dependencies.
-4. **Check for prior art.** Do not reinvent what exists.
-5. **External research,** when the technology or library is unfamiliar: gather concrete values and known pitfalls.
-6. **Skill selection.** List the available skills and read each one's `description`. Select those whose description matches this work, load each in full, and use it to shape the spec.
+1. **Start from the current base,** so the plan is made against the code the branch will start from. Fetch the base and take the base ref as `state-machine` Section 3 defines them.
+   - **The fetch fails and the repository has an `origin` remote:** show the git error and ask the user whether to continue from the last known base. Wait for the answer. As a one-shot subagent, stop instead: report the error and create nothing. Without an `origin` remote, the local base is the base ref and there is nothing to ask.
+   - **The checkout is behind** (`git rev-list --count HEAD..<base-ref>` is above 0): tell the user by how many commits, then:
+     - on a fresh branch (Phase 1 step 6), run `git merge --ff-only <base-ref>`. If it fails, show the git error and wait for the user; as a one-shot subagent, stop and report it.
+     - when the work will get a new branch, leave the checkout as it is and read the code at the base ref in every step below (`git show <base-ref>:<path>`, `git grep <pattern> <base-ref>`).
+     - when the user chose to work on a branch with its own commits, leave it as it is.
+2. **Read the code** related to the request.
+3. **Map existing patterns.** Read two or three concrete examples of how similar features are already implemented. Note the patterns, naming, folder structure, and libraries.
+4. **Identify integration points.** Read the files that will change or that the new code must integrate with. Note their exports, interfaces, types, and dependencies.
+5. **Check for prior art.** Do not reinvent what exists.
+6. **External research,** when the technology or library is unfamiliar: gather concrete values and known pitfalls.
+7. **Skill selection.** List the available skills and read each one's `description`. Select those whose description matches this work, load each in full, and use it to shape the spec.
    - Do not select the workflow's own skills (`state-machine`, `git-standards`, `review`, `testing-standards`, `grilling`, `simplicity-standards`, `gates`, `architect`, `coordinator`, `pm`, `lavish`, `evidence`, `pr-standards`, `rfc`) or the user-invoked toolkits (`impeccable`, `back-prop`).
    - **Copy work:** marketing or page copy selects `copywriting` when new copy is written and `copy-editing` when existing copy is revised. In-app microcopy (button labels, error messages, form hints, empty states) does not count.
    - **UI work:** follow explicit design directives in the request and the project's existing design system.
@@ -163,7 +169,7 @@ Ask: *"Does this approach look correct? Please answer any questions, or say appr
 
 Once approved:
 
-1. **Branch.** If Phase 1 settled on the current branch, skip this. Otherwise make sure you are on the base branch and run `git checkout -b <branch-name>`. If that fails, HALT: report the git error and write nothing.
+1. **Branch.** If Phase 1 settled on the current branch, skip this. Otherwise run `git checkout --no-track -b <branch-name> <base-ref>`, with the base ref from Phase 2 step 1. Without `--no-track` the new branch would track the base branch, and `gh pr view` could look up the wrong PR. If that fails, HALT: report the git error and write nothing.
 2. **Knowledge base.** Add net-new patterns and discoveries to `.gsd/project-context.md`. Never delete what is there.
 3. **Feature folder.** Create `.gsd/<slug>/` with:
    - `spec.md` in the structure below;

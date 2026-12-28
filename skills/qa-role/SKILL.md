@@ -20,7 +20,7 @@ Load the `state-machine` skill first. It defines the `.gsd/<slug>/` files, the f
 2. Find the active feature folder. Read `spec.md`, `plan.xml`, `status.md`, and `notes.md`.
 3. Load the `testing-standards` skill in full on every run. It governs what you test, how strong each test must be, and when a test may be pruned.
 4. Load each skill named on the `Skills:` line of the spec's **Execution Guidelines**, for domain-specific rules and edge cases.
-5. Read the spec's **Protected Behaviors**. That list is the test budget the user approved. Use `git log` and the diff against the base branch to find where each behavior lives in the source.
+5. Read the spec's **Protected Behaviors**. That list is the test budget the user approved. Use `git log` and the diff against the base ref to find where each behavior lives in the source.
 6. When any Protected Behavior has level `browser`, load the `evidence` skill. Those behaviors are browser checks, written and run as its Browser Checks section describes.
 
 ### Mode Check

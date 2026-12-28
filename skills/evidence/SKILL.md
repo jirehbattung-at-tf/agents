@@ -63,7 +63,7 @@ From Git Bash, set `MSYS_NO_PATHCONV=1` first, or Git Bash rewrites `--sign-in-p
 1. Delete `.gsd/<slug>/evidence/` if it exists, so it holds only files from this run.
 2. Skip, and record the reason, only when the spec's `Evidence:` line is `none` or missing, or `start` is `none`.
 3. Read the spec's `Evidence:` entries, each `<path> - <label>` with optional widths `@<width>,<width>`. Build the `--pages` JSON from them.
-4. **Before:** `git worktree add --detach <scratch dir>/before <base-branch>`. Run the app there, run `pages` with `--side before` and `--out` the absolute path of `.gsd/<slug>/evidence/`, stop the app, then `git worktree remove --force` the worktree.
+4. **Before:** `git worktree add --detach <scratch dir>/before <base-ref>`, with the base ref as `state-machine` Section 3 defines it. Run the app there, run `pages` with `--side before` and `--out` the absolute path of `.gsd/<slug>/evidence/`, stop the app, then `git worktree remove --force` the worktree.
 5. **After:** the same in the current checkout at `HEAD`, with `--side after`.
 6. **Output:** the list of before and after pairs, with labels and widths.
 

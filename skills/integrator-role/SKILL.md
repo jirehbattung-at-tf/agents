@@ -41,11 +41,11 @@ If the capture fails, follow the skill's Environment Failures section: it raises
 
 ### 3. Base Freshness
 
-Run `git fetch origin <base-branch>`, then `git rev-list --count HEAD..origin/<base-branch>`. A count above 0 means the branch is behind its base. The result replaces any `branch-freshness` warning in `## Gates` of `status.md`. If the fetch fails, say in the stop that freshness could not be checked.
+Fetch the base and take the base ref as `state-machine` Section 3 defines them, then run `git rev-list --count HEAD..<base-ref>`. A count above 0 means the branch is behind its base. The result replaces any `branch-freshness` warning in `## Gates` of `status.md`. If the fetch fails, say in the stop that freshness could not be checked.
 
 ### 4. Draft the PR
 
-Load the `pr-standards` skill. Read `.gsd/project-context.md` (`## Conventions`), `spec.md`, `notes.md`, `review.md`, and the QA Engineer's browser check results in `.gsd/<slug>/checks/results.json` when it exists. Run `git log <base-branch>..HEAD --oneline` for what was actually built.
+Load the `pr-standards` skill. Read `.gsd/project-context.md` (`## Conventions`), `spec.md`, `notes.md`, `review.md`, and the QA Engineer's browser check results in `.gsd/<slug>/checks/results.json` when it exists. Run `git log <base-ref>..HEAD --oneline` for what was actually built.
 
 Write the draft by `pr-standards` to `.gsd/<slug>/pr.md`: the title on the first line, a blank line, then the description. `pr.md` sits in `.gsd/<slug>/`, so `./evidence/...` references resolve against it.
 
@@ -59,7 +59,7 @@ Stop with `stop: ship-approval`, following the stop protocol. The stop block's C
 
 - the PR title from `pr.md`;
 - the base branch, and whether it is up to date, from Base Freshness;
-- the commits that will be pushed (`git log <base-branch>..HEAD --oneline`), one per sub-bullet;
+- the commits that will be pushed (`git log <base-ref>..HEAD --oneline`), one per sub-bullet;
 - whether a PR already exists for this branch (`gh pr view --json url,state`), in which case the push updates it and no new PR is created;
 - the evidence: the captured pairs, which are in `.gsd/<slug>/evidence/`, or the skip reason, and the browser checks with their results;
 - the recordings to make, one per flow on the spec's `Recordings:` line: the page URL, the exact steps, and the window width, and that the user drags each into the PR once it is open. Write `Recordings: none` when the line is `none`;
