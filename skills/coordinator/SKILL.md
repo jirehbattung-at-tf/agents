@@ -58,8 +58,9 @@ Repeat until a row tells you to wait or to finish. After each role ends, re-read
 | 7 | `stage: build` | Builder, instruction "build" |
 | 8 | `stage: qa` | QA Engineer |
 | 9 | `stage: gates` | Run the gates as Running the Gates describes. Add a `## History` line either way |
-| 10 | `stage: review` | Reviewer, self mode |
+| 10 | `stage: review` | Reviewer: late mode when the feature has shipped before (`## History` has an integrator line with a PR URL) and `reviewed` is set, else self mode |
 | 11 | `stage: ship` | Integrator. Run 1 ends on a `ship-approval` stop (row 1). After the user approves, the Integrator's run 2 ships |
+| 11b | `stage: done`, and `git rev-parse HEAD` differs from `commit` in `## Gates` | Commits were added after shipping. Set `stage: gates`, add a `## History` line, and continue with row 9 |
 | 12 | `stage: done` | Report the PR URL from `## History` and finish |
 
 Notes on the loop:
@@ -95,6 +96,7 @@ State: .gsd/<slug>/
 | QA Engineer | `Run QA for this feature.` |
 | Reviewer, row 6b | `Plan mode. Review this feature's spec and plan.` |
 | Reviewer, row 10 | `Self mode. Review this feature.` |
+| Reviewer, row 10, late mode | `Late mode. Review the commits since the last review.` |
 | Integrator, run 1 | `Run 1.` |
 | Architect, row 4 | `Remediation Mode. Plan the open findings with route: architect.` |
 | Environment fixer, row 3 | `Fix the open findings with route: environment.` |

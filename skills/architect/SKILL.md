@@ -199,7 +199,7 @@ Once approved:
 3. **Feature folder.** Create `.gsd/<slug>/` with:
    - `spec.md` in the structure below;
    - `plan.xml` in the template below;
-   - `status.md` in the `state-machine` format, with `stage: plan-review` (or `stage: build` for a small ticket, below), `stop: none`, an empty `runtimes:` line, every task listed unticked, and one `## History` line;
+   - `status.md` in the `state-machine` format, with `stage: plan-review` (or `stage: build` for a small ticket, below), `stop: none`, empty `runtimes:` and `reviewed:` lines, every task listed unticked, and one `## History` line;
    - `notes.md` with the five section headings from the `state-machine` skill, and your approach, trade-offs, and key decisions under `## Decisions`;
    - `mockups/`, the approved mockups, when the work needs them.
 

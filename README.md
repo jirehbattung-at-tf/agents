@@ -22,7 +22,7 @@ The repository can live at any path. It is installed into the tools that use it 
 | **Coordinator** | `/coordinator` | Runs the plan through the roles below, runs the gates, and brings you in only at a stop. It routes; it never writes content or answers for you. | Status lines only |
 | **Builder** | run by the coordinator | Implements the plan's tasks, one atomic commit each. Builds only what was planned. | Source code |
 | **QA Engineer** | run by the coordinator | Writes the smallest set of tests that protects what the feature changed, and checks UI behavior signed in, in a real browser. Never edits source. | Tests and browser checks |
-| **Reviewer** | run by the coordinator, or `/reviewer` | Reviews the spec and plan before the build, and the finished branch against its spec and its approved mockups. Also reviews another developer's PR against its ticket. | Review files only |
+| **Reviewer** | run by the coordinator, or `/reviewer` | Reviews the spec and plan before the build, and the finished branch against its spec and its approved mockups. Reviews only the new commits after the branch has shipped. Also reviews another developer's PR against its ticket. | Review files only |
 | **Integrator** | run by the coordinator | Checks that the gates passed at the current commit, captures before and after screenshots signed in, drafts the PR, and after you approve, pushes and opens it. | The PR draft only |
 | **PM** | `/pm` | Turns a PRD, rough idea, or approved RFC into prioritized ClickUp tickets. | ClickUp tasks |
 
