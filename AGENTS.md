@@ -77,7 +77,7 @@ what is done, and each role must form its judgment from the files and the code a
 - The entry points differ by tool:
   - Claude Code, slash commands. `/architect`, `/pm`, `/coordinator` load that role into
     the main conversation (interactive; the role can ask the user questions directly).
-    `/builder`, `/qa`, `/integrator`, `/reviewer` spawn that role as a subagent via the
+    `/builder`, `/qa-engineer`, `/integrator`, `/reviewer` spawn that role as a subagent via the
     `Agent` tool, for running a single role by hand.
   - Codex, skills. `$architect`, `$pm`, `$coordinator` load that role into the session.
     `$builder-role`, `$qa-role`, `$integrator-role`, `$reviewer-role` run that role in the
