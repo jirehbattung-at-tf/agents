@@ -26,7 +26,7 @@ The repository can live at any path. It is installed into the tools that use it 
 | **Integrator** | run by the coordinator | Checks that the gates passed at the current commit, captures before and after screenshots signed in, drafts the PR, and after you approve, pushes and opens it. | The PR draft only |
 | **PM** | `/pm` | Turns a PRD, rough idea, or approved RFC into prioritized ClickUp tickets. | ClickUp tasks |
 
-`/builder`, `/qa`, and `/integrator` also exist for running a single role by hand.
+`/builder`, `/qa-engineer`, and `/integrator` also exist for running a single role by hand.
 
 `/manual-test` is not a role. Run it when you want to test a ticket yourself, usually at the ship-approval stop, in a new session on the feature branch. It sets up the local database for the ticket, starts the app, signs you in with the role the ticket needs, and lists the steps to test. It changes no code, PR, or pipeline state. If you find a problem, give it to `/architect` instead of approving. Claude Code only.
 
@@ -124,7 +124,7 @@ Git records what changed. These files record only what git cannot: what was appr
 | `architect` | The Architect's definition. Invoked as `/architect`. |
 | `coordinator` | The coordinator's definition. Invoked as `/coordinator`. |
 | `pm` | The PM's definition. Invoked as `/pm`. |
-| `builder-role`, `qa-role`, `reviewer-role`, `integrator-role` | The Builder, QA Engineer, Reviewer, and Integrator definitions. The Claude agent of each role loads its skill; in Codex the coordinator runs it as `$builder-role` and so on. Not invoked directly in Claude (use `/builder`, `/qa`, `/reviewer`, `/integrator`). |
+| `builder-role`, `qa-role`, `reviewer-role`, `integrator-role` | The Builder, QA Engineer, Reviewer, and Integrator definitions. The Claude agent of each role loads its skill; in Codex the coordinator runs it as `$builder-role` and so on. Not invoked directly in Claude (use `/builder`, `/qa-engineer`, `/reviewer`, `/integrator`). |
 
 ### Workflow
 
@@ -268,7 +268,7 @@ Per project, the Architect asks once how you sign in to the app locally, and rec
 1. `node scripts/install.mjs --dry-run` reports `0 would link` and every setting `already-set`. A setting reported as `differs` is not an error: the existing value was kept, so tell the user which one.
 2. After a Codex install, `node scripts/install.mjs --provider codex --dry-run` reports `0 would link`.
 3. `gh auth status` shows you are logged in.
-4. Start a new Claude Code session in any project and type `/`. You should see `/architect`, `/coordinator`, `/pm`, `/builder`, `/qa`, `/integrator`, `/reviewer`, and `/manual-test`. If they are missing, read what the dry run reports.
+4. Start a new Claude Code session in any project and type `/`. You should see `/architect`, `/coordinator`, `/pm`, `/builder`, `/qa-engineer`, `/integrator`, `/reviewer`, and `/manual-test`. If they are missing, read what the dry run reports.
 5. Inside Orca, the Orca status line shows in a Claude Code terminal.
 
 ### 9. What does not carry over
