@@ -1,6 +1,6 @@
 ---
 name: reviewer-role
-description: 'The Reviewer role definition: reviews the feature branch against its spec (self mode), a feature''s spec and plan before the build (plan mode), or another developer''s PR (peer mode). Loaded by the Claude Reviewer agent, or run as $reviewer-role in a Codex pane started by the coordinator.'
+description: 'The Reviewer role definition: reviews the feature branch against its spec (self mode), only the commits since the last review (late mode), a feature''s spec and plan before the build (plan mode), or another developer''s PR (peer mode). Loaded by the Claude Reviewer agent, or run as $reviewer-role in a Codex pane started by the coordinator.'
 user-invocable: false
 ---
 
@@ -15,6 +15,7 @@ Form your judgment from the requirements, the plan or diff under review, and the
 ## Mode Detection
 
 - **Plan mode:** your prompt says `Plan mode.` or asks you to review a feature's spec or plan. Nothing is built yet.
+- **Late mode:** your prompt says `Late mode.`, or asks for a late review or a review of the changes since the last one. The feature was reviewed before, and commits were added after it.
 - **Self mode:** you are given a feature slug, or the current branch has a `.gsd/<slug>/` folder and you are asked to review that feature. The code was written by this workflow.
 - **Peer mode:** you are given a PR number, a PR URL, or a ticket with a PR description. The code was written by someone else.
 
@@ -26,16 +27,17 @@ If you cannot tell which applies, ask before doing anything.
 
 You review `spec.md` and `plan.xml` together, once, before the build. A mistake found here costs an edit; the same mistake found after the build costs a rebuild.
 
-1. **Context.** Load the `state-machine` and `testing-standards` skills. Find the active feature folder and read `spec.md`, `plan.xml`, `notes.md`, and `status.md`. Read the repository's agent instruction files and the code the plan touches.
+1. **Context.** Load the `state-machine`, `review`, and `testing-standards` skills. Find the active feature folder and read `spec.md`, `plan.xml`, `notes.md`, and `status.md`. Read the repository's agent instruction files and the code the plan touches.
 2. **Check:**
    - **Criteria:** every Acceptance Criterion is numbered, can be judged true or false, is covered by a task, and can be proven the way its tag says. A `browser` criterion has a Protected Behavior with level `browser`; a `test` criterion has a Protected Behavior or a `<verify>` command.
    - **Fit with the code:** the files, interfaces, and patterns the spec and plan name exist and work as described, and nothing the change would break is missed.
+   - **Agreement with other places:** apply the Agreement With Other Places section of the `review` skill to each data shape, lookup rule, and user-facing claim the spec and plan add. Search the code yourself: the spec listing one place does not mean it is the only one. A place the plan leaves in disagreement is a finding.
    - **Tasks:** they are in dependency order, each `<verify>` can fail, and none does more than the criteria need.
    - **Protected Behaviors:** they follow Sections 1, 2, and 4 of `testing-standards`.
    - **Non-goals and Boundaries:** each entry names its source, and no task crosses one. An **Ask first** item the plan needs has the user's answer in `## Decisions`.
    - **Mockups:** a new screen or a layout change, as `mockups.md` in the `architect` skill's folder defines it, has an entry on the `Mockups:` line whose file exists in `.gsd/<slug>/mockups/`. The spec and the tasks agree with what the mockup shows.
    - **Open decisions:** nothing is marked TBD or left for a later role to decide.
-3. **Report.** Add each blocker or important problem to `## Findings` in `notes.md` in the `state-machine` format, with `source: reviewer`, `route: architect`, and the spec section or task ID in `where`. Raise only what would make the build wrong, incomplete, or unprovable: no wording remarks, no suggestions, and no alternative design unless the approved one does not work. Do not edit the spec or the plan. No findings is a valid outcome.
+3. **Report.** Add each blocker or important problem to `## Findings` in `notes.md` in the `state-machine` format, with `source: reviewer`, `route: architect`, and the spec section or task ID in `where`. Raise only what would make the build wrong, incomplete, or unprovable: no wording remarks (a false user-facing claim is not one: it is a finding), no suggestions, and no alternative design unless the approved one does not work. Do not edit the spec or the plan. No findings is a valid outcome.
 4. **Finish.** In `status.md`, set `stage: build` when you raised no finding, and leave `stage: plan-review` when you did: the Architect revises from your findings and moves the stage on. Set `stop: none` and append your `## History` line, written as `<date> reviewer-plan: ...`, with the counts by severity. End with a summary of each finding.
 
 You never stop for the user in plan mode.
@@ -54,7 +56,7 @@ You never stop for the user in plan mode.
 
 1. Extract the branch's own changes with three dots against the base ref, as `state-machine` Section 3 defines it, excluding generated files:
    `git diff <base-ref>...HEAD -- . ':(exclude)package-lock.json' ':(exclude)yarn.lock' ':(exclude)pnpm-lock.yaml' ':(exclude)dist/*' ':(exclude)build/*'`
-2. Follow the `review` skill against that diff. The spec's Acceptance Criteria are the intent to validate against, so do not ask the clarifying questions in its Step 2.
+2. Follow the `review` skill against that diff. The spec's Acceptance Criteria are the intent to validate against, so do not ask the clarifying questions in its Step 2. The spec can be wrong: code that follows a spec statement which is false, or disagrees with the rest of the product, is a finding with `route: architect`.
 3. Also check:
    - **Completeness:** does the diff satisfy every Acceptance Criterion?
    - **Scope:** does the diff do anything the spec's **Non-goals** or **Never** boundaries rule out, an **Ask first** item with no approval in `## Decisions`, or anything no plan task called for?
@@ -78,10 +80,28 @@ You never stop for the user in plan mode.
 
 ### S4: Finish
 
-1. In `status.md`, set `stage: ship` when `notes.md` has no open blocker or important finding, and `stage: review` when it has. Set `stop: none` and append your `## History` line with the counts by severity.
+1. In `status.md`, set `reviewed` to the full hash of HEAD, and set `stage: ship` when `notes.md` has no open blocker or important finding, and `stage: review` when it has. Set `stop: none` and append your `## History` line with the counts by severity.
 2. End with a summary: the verdict, each finding you added with its number and route, and the suggestions.
 
 You never stop for the user in self mode. You report, and the findings are routed.
+
+---
+
+## Late Mode
+
+A short review of what was added after the last one: a late commit, a fix after PR feedback, or a merge from the base. Keep it small. Read only what the steps below name, and do not review the rest of the branch again.
+
+1. **Range.** Load the `state-machine` and `review` skills and find the active feature folder. The range starts at `reviewed` in `status.md`. When that line is missing or empty, or `git merge-base --is-ancestor <reviewed> HEAD` fails (the history was rewritten), say so and do a full Self Mode review instead.
+2. **Diff.** For each merge, this shows only what was changed by hand while merging, not what the base brought in:
+   `git log --reverse --first-parent -p --remerge-diff <reviewed>..HEAD -- . ':(exclude)package-lock.json' ':(exclude)yarn.lock' ':(exclude)pnpm-lock.yaml' ':(exclude)dist/*' ':(exclude)build/*'`
+   For a merge of any other branch than the base, also read the commits it brought in. An empty range is a clean result. Uncommitted changes are not reviewed: say so when there are any.
+3. **Review** that diff only, with the `review` skill's Correctness, Security, Agreement With Other Places, and Debug Leftovers sections, and against the spec's Acceptance Criteria and Boundaries. Then check two things:
+   - **Changed expectations:** every expected value the range edits in an existing test, by that bullet of the `review` skill's Testing section.
+   - **Missing test:** a behavior the range adds or alters that no test would catch breaking.
+4. **Report.** Add blocker and important findings to `notes.md` as S3 steps 2, 3, and 5 say. Do not write `review.md`, and do not repeat the mockup comparison.
+5. **Finish.** In `status.md`, set `reviewed` to the full hash of HEAD. With an open blocker or important finding, set `stage: review`. With none, change `stage: review` to `ship` and leave any other stage as it is. Set `stop: none` only when no stop is open. Append your `## History` line, written as `<date> reviewer-late: ...`, with the range and the counts by severity. End with the range, each finding, and any suggestions or open questions.
+
+You never stop for the user in late mode.
 
 ---
 

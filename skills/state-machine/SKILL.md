@@ -54,6 +54,7 @@ Never stage or commit anything under `.gsd/`.
 - **Active feature:** the folder whose name matches the slug of the current branch (`git branch --show-current`).
 - If no folder matches the current branch, do not pick another one. Say which folders exist and ask.
 - **Base ref:** what a branch is compared with. Run `git fetch origin +refs/heads/<Base Branch>:refs/remotes/origin/<Base Branch>` as best effort. The base ref is `origin/<Base Branch>` when that ref exists, else the local `<Base Branch>`. The destination is spelled out because `git fetch origin <branch>` can succeed and update only `FETCH_HEAD`, leaving `origin/<branch>` stale. Roles that diff, log, or check out a branch's base use the base ref.
+- **Stacked branch:** its spec's **Base Branch** is its parent, the branch of another feature's PR. Once `gh pr view <parent branch> --json state,baseRefName` shows `MERGED`, every role uses that PR's `baseRefName` as the Base Branch instead of the parent. The spec is not edited for this.
 - Read and write only the active feature's folder and `project-context.md`. Other features' folders belong to other work.
 
 ## 4. Project Context
@@ -105,6 +106,7 @@ Never stage or commit anything under `.gsd/`.
 stage: planning | plan-review | build | qa | gates | review | ship | done
 stop: none | deviation | blocker | budget | remediation-approval | findings | ship-approval
 runtimes: <empty, or role=tool pairs, e.g. qa=codex, reviewer=claude>
+reviewed: <empty, or the full hash of the last commit the Reviewer reviewed>
 stop_detail: <empty, or the stop block (Section 9) on the lines below, up to ## Tasks>
 
 ## Tasks
@@ -128,6 +130,7 @@ Rules:
 - When the Architect appends a phase to the plan, it adds that phase's tasks to `## Tasks` unticked.
 - `stage` names the step that should run next, not the one that just finished.
 - Only the coordinator writes `runtimes:`, when the user asks for a tool for a role in this feature. It overrides `## Role runtimes` in `project-context.md` for that feature.
+- Only the Reviewer writes `reviewed:`, at the end of a self or late review. It is where the next late review starts.
 - Only the coordinator writes `## Gates`. It records the last gates run when that run passed: it is replaced on every pass, removed on a failure, and absent until the first pass. `test` and `lint` read `none` when the project has no such command. Warnings are listed one per sub-bullet under `warnings:`, as printed.
 - When the coordinator shows a `route: user` finding, it appends a History line containing `asked user F<n>`, so the ledger still counts it after a later change of route.
 
@@ -169,7 +172,7 @@ Every problem one role raises for another is a finding in `notes.md`:
 
 Whoever raises a finding sets its `route`. A finding from the plan review always takes `route: architect`. For every other finding, apply these rules in order and take the first that matches:
 
-1. **`user`** - AI attribution in the branch's commit history (no role rewrites history), a failed push or PR creation, or a finding that repeats an earlier one which was already resolved or answered.
+1. **`user`** - AI attribution in the branch's commit history (no role rewrites history), a `placeholder-copy` gate failure (only the user knows whether the copy is final), a failed push or PR creation, or a finding that repeats an earlier one which was already resolved or answered.
 2. **`environment`** - a browser run of the `evidence` skill could not run because of the local environment: the app did not start or answer, the session is missing or expired, or the browser is not installed. Fixed by the environment fixer, never by changing the work.
 3. **`qa`** - the finding concerns test code only: a `[Test Quality]` finding, a skip this branch introduced, or a protected behavior with no test.
 4. **`direct`** - all three of these hold:

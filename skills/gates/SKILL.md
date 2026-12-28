@@ -1,6 +1,6 @@
 ---
 name: gates
-description: Runs the mechanical quality gates on a feature branch - test and lint commands, skip markers and debug leftovers on added lines, AI attribution in commit messages, protected files, and branch freshness. Used by the coordinator before the Reviewer.
+description: Runs the mechanical quality gates on a feature branch - test and lint commands, skip markers, debug leftovers, and placeholder copy on added lines, AI attribution in commit messages, protected files, and branch freshness. Used by the coordinator before the Reviewer.
 user-invocable: false
 ---
 
@@ -34,7 +34,7 @@ Where the values come from:
 
 | Flag | Source |
 |---|---|
-| `--base` | The **Base Branch** in `.gsd/<slug>/spec.md`, as a plain branch name. The script compares with `origin/<base>`, after a best-effort fetch, when that ref exists, else with the local base |
+| `--base` | The **Base Branch** in `.gsd/<slug>/spec.md`, as a plain branch name. For a stacked branch whose parent has merged, the branch the parent merged into (`state-machine` Section 3). The script compares with `origin/<base>`, after a best-effort fetch, when that ref exists, else with the local base |
 | `--test`, `--lint` | The `## Commands` section of `.gsd/project-context.md`. Omit the flag when the entry is `none` |
 | `--protected` | The **Protected files** entry of `## Conventions` in `.gsd/project-context.md`, comma-separated. Omit when there are none |
 | `--notes` | Always pass it. The script records its own findings, so no role has to restate them |
@@ -49,6 +49,7 @@ Add `--json` for a machine-readable result.
 | `lint` - the lint command exits non-zero | Fails | direct |
 | `skip-marker` - a skipped, focused, or pending test on a line this branch added, in a test file | Fails | qa |
 | `debug-leftover` - console output, a debugger statement, or an unresolved marker comment on a line this branch added, outside prose and data files | Fails | direct |
+| `placeholder-copy` - a phrase that marks copy or a value as not final (draft copy, placeholder text, for QA, to be confirmed, TBC, TBD, lorem ipsum) on a line this branch added, outside prose and data files | Fails | user |
 | `ai-attribution` - AI attribution in a commit message on the branch (Rule Zero of the `git-standards` skill) | Fails | user |
 | `protected-file` - CI or deploy configuration, a dependency manifest or lockfile, build configuration, or a path given with `--protected` was changed | Warning | none |
 | `branch-freshness` - the base branch has commits this branch does not | Warning | none |

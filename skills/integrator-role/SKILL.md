@@ -61,6 +61,7 @@ Stop with `stop: ship-approval`, following the stop protocol. The stop block's C
 - the base branch, and whether it is up to date, from Base Freshness;
 - the commits that will be pushed (`git log <base-ref>..HEAD --oneline`), one per sub-bullet;
 - whether a PR already exists for this branch (`gh pr view --json url,state`), in which case the push updates it and no new PR is created;
+- for a stacked branch (`state-machine` Section 3): while its parent is unmerged, that the PR opens as a draft and no review is requested yet; once the parent has merged, that approving also retargets the PR to the new base and marks it ready for review. Leave the bullet out for any other branch;
 - the evidence: the captured pairs, which are in `.gsd/<slug>/evidence/`, or the skip reason, and the browser checks with their results;
 - when the spec has mockups, that the Reviewer's captures of each mockup and its built screen are in `.gsd/<slug>/mockup-check/`, for the user to compare. Leave the bullet out when there are none;
 - each Acceptance Criterion tagged `proof: manual`, for the user to check by hand before approving. Leave the bullet out when there is none;
@@ -76,18 +77,19 @@ Run this only on the user's approval. Before anything else, and again before you
 
 If the answer asks for changes to the draft, edit `pr.md`, repeat Base Freshness, stop again with `ship-approval`, and show the new draft. If the answer asks for a change to the code, that is unplanned work: record it in `notes.md` as a finding with `source: user`, `severity: important`, `route: architect`, `status: open`, and the user's words verbatim in `detail`, then say it goes to the Architect, set `stop: none` and `stage: review`, and end your run. The finding is what routes it; a `## History` line alone does not.
 
-**When step 2, 3, or 4 fails**, the feature has not shipped. Do not retry blindly. Record a finding in `notes.md` with `source: integrator`, `severity: blocker`, `route: user`, `status: open`, the failing command as `proof`, and in `detail` the error verbatim and what the user can do about it. Leave `stage: ship`, set `stop: none`, remove the stop block, append your `## History` line, and end your run. After the user's answer you are started again at Run 1, so nothing is pushed without a new `ship-approval`.
+**When step 2, 3, or 4 fails** (including a failed retarget or `gh pr ready`), the feature has not shipped. Do not retry blindly. Record a finding in `notes.md` with `source: integrator`, `severity: blocker`, `route: user`, `status: open`, the failing command as `proof`, and in `detail` the error verbatim and what the user can do about it. Leave `stage: ship`, set `stop: none`, remove the stop block, append your `## History` line, and end your run. After the user's answer you are started again at Run 1, so nothing is pushed without a new `ship-approval`.
 
 1. **Re-check.** Repeat checks 3 and 4 of Readiness now, as above. If either fails, stop here.
-2. **Push.** Run `git push -u origin HEAD`. Never force-push. A non-zero exit is a failure: open no PR. The user resolves the cause, for example commits on the remote branch that the local branch lacks.
-3. **Existing PR.** Run `gh pr view --json url,state,headRefOid`. If an open PR exists for this branch, do not create a second one: the push has updated it only when its `headRefOid` equals `git rev-parse HEAD`. If it differs, query once more after a short wait (GitHub can lag just after a push); if it still differs, that is a failure, with both commit IDs in `detail`. A `MERGED` PR whose `headRefOid` equals `git rev-parse HEAD` also counts as the existing PR. Record its URL and skip step 4.
-4. **Open the PR.** Write the body (`pr.md` without its title line) to `.gsd/<slug>/pr-body.md`, in the same folder as `evidence/`, so relative image paths resolve. Read the title from the first line of `pr.md`. Add one `--attach` per image in `.gsd/<slug>/evidence/` and `.gsd/<slug>/checks/`:
+2. **Push.** For a stacked branch whose parent has merged, first compare the open PR's `baseRefName` (`gh pr view --json state,baseRefName`) with the new base, and when they differ run `gh pr edit --base <new base>`. The base changes before the push so that the push starts CI, which may run only for PRs into the main branches. Then run `git push -u origin HEAD`. Never force-push. A non-zero exit is a failure: open no PR. The user resolves the cause, for example commits on the remote branch that the local branch lacks.
+3. **Existing PR.** Run `gh pr view --json url,state,headRefOid`. If an open PR exists for this branch, do not create a second one: the push has updated it only when its `headRefOid` equals `git rev-parse HEAD`. If it differs, query once more after a short wait (GitHub can lag just after a push); if it still differs, that is a failure, with both commit IDs in `detail`. A `MERGED` PR whose `headRefOid` equals `git rev-parse HEAD` also counts as the existing PR. Record its URL and skip step 4. For a stacked branch whose parent has merged, when the PR is a draft, also run `gh pr ready`.
+4. **Open the PR.** For a stacked branch whose parent is unmerged, add `--draft` to the command below. Write the body (`pr.md` without its title line) to `.gsd/<slug>/pr-body.md`, in the same folder as `evidence/`, so relative image paths resolve. Read the title from the first line of `pr.md`. Add one `--attach` per image in `.gsd/<slug>/evidence/` and `.gsd/<slug>/checks/`:
    ```bash
    gh pr create --base <base-branch> --title "<title>" --body-file .gsd/<slug>/pr-body.md --attach ".gsd/<slug>/<evidence or checks>/<file>#<label>"
    ```
    If `gh pr create` exits non-zero but prints a PR URL, the PR exists and only some uploads failed: record the URL, report the failed attachments, and do not retry `create`. If it fails with no URL (not authenticated, no remote), that is a failure: the user fixes the cause, or opens the PR from `pr.md` themselves, which the next run finds in step 3.
 5. **Record.** Set `stage: done` and `stop: none` in `status.md`, and append a `## History` line with the PR URL. Never write `stage: done` without a PR URL.
-End with the PR URL and the warnings from `## Gates`.
+
+End with the PR URL and the warnings from `## Gates`. For a stacked branch, add when review can be requested: only after the PR targets the new base and `gh pr checks` shows its CI passed.
 
 ## Stops
 

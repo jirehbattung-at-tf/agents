@@ -22,7 +22,7 @@ The repository can live at any path. It is installed into the tools that use it 
 | **Coordinator** | `/coordinator` | Runs the plan through the roles below, runs the gates, and brings you in only at a stop. It routes; it never writes content or answers for you. | Status lines only |
 | **Builder** | run by the coordinator | Implements the plan's tasks, one atomic commit each. Builds only what was planned. | Source code |
 | **QA Engineer** | run by the coordinator | Writes the smallest set of tests that protects what the feature changed, and checks UI behavior signed in, in a real browser. Never edits source. | Tests and browser checks |
-| **Reviewer** | run by the coordinator, or `/reviewer` | Reviews the spec and plan before the build, and the finished branch against its spec and its approved mockups. Also reviews another developer's PR against its ticket. | Review files only |
+| **Reviewer** | run by the coordinator, or `/reviewer` | Reviews the spec and plan before the build, and the finished branch against its spec and its approved mockups. Reviews only the new commits after the branch has shipped. Also reviews another developer's PR against its ticket. | Review files only |
 | **Integrator** | run by the coordinator | Checks that the gates passed at the current commit, captures before and after screenshots signed in, drafts the PR, and after you approve, pushes and opens it. | The PR draft only |
 | **PM** | `/pm` | Turns a PRD, rough idea, or approved RFC into prioritized ClickUp tickets. | ClickUp tasks |
 
@@ -61,6 +61,17 @@ Roles do not stop to report progress or to re-confirm approved work.
 
 Before the build, a fresh Reviewer reviews the spec and plan once. The Architect revises them from the findings, and comes back to you only when a fix changes something you approved. A small ticket skips this review: one or two tasks, no behavior change, and nothing under Ask first.
 
+### Changes after the PR is open
+
+After a late commit, a fix, or a merge from main, review only what is new:
+
+- `/reviewer late` runs one Reviewer over the commits since the last review, and nothing else. For a merge it reads only what was changed by hand, and it checks that every changed test expectation is right. It pushes nothing.
+- `/coordinator` on the same branch runs the gates, the same late review, and then the usual ship approval before it pushes.
+
+### Stacked PRs
+
+Each stacked branch is its own feature, with its own folder and its own QA, gates, and review. Its PR opens as a draft. After the PR below it merges, merge the new base into the branch and run `/coordinator`: at your ship approval the Integrator retargets the PR, pushes, and marks it ready, so CI runs before you ask for review.
+
 ### Mockups
 
 A new screen (a page, dialog, drawer, or panel) or a layout change needs a mockup you approve with the plan. Other UI changes, such as a label or spacing, skip it; the Architect says which applies and why. After the build, the Reviewer captures the built screen signed in and compares it with the mockup. A mismatch goes to the Architect like any other finding, so you decide whether to fix it. The captures of both are there for you to compare at ship approval.
@@ -71,7 +82,7 @@ Every problem a role raises is a **finding** with a route. The first rule that m
 
 | Route | When | Who fixes it |
 |---|---|---|
-| `user` | AI attribution in commit history, or a finding that came back after its fix | You decide |
+| `user` | AI attribution in commit history, copy still marked as a placeholder, or a finding that came back after its fix | You decide |
 | `qa` | The finding concerns test code only | QA Engineer |
 | `direct` | It names the exact location to change, changes no protected behavior, and a failing test or gate check already proves it | Builder, with no re-planning |
 | `architect` | Everything else | Architect plans a phase, you approve it, Builder builds it. Before the build, the Architect revises the plan in place |
@@ -120,7 +131,7 @@ Git records what changed. These files record only what git cannot: what was appr
 | Skill | Description |
 |---|---|
 | `state-machine` | The `.gsd/` layout, the status and notes files, finding routes, and the stop protocol. Loaded by every role. |
-| `gates` | The mechanical checks as a script: test and lint commands, skip markers and debug leftovers on added lines, AI attribution in commits, protected files, branch freshness. |
+| `gates` | The mechanical checks as a script: test and lint commands, skip markers, debug leftovers, and placeholder copy on added lines, AI attribution in commits, protected files, branch freshness. |
 | `grilling` | The Architect's interview before it proposes, one round of numbered questions at a time. Also usable on demand ("grill me"). From Matt Pocock's skills (MIT). |
 | `simplicity-standards` | What simpler code means. Loaded by the Builder's simplification pass and the `review` skill. |
 | `testing-standards` | What earns a test, what never does, how strong a test must be, and how tests are pruned and judged. |

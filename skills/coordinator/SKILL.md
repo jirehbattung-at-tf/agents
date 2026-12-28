@@ -58,8 +58,9 @@ Repeat until a row tells you to wait or to finish. After each role ends, re-read
 | 7 | `stage: build` | Builder, instruction "build" |
 | 8 | `stage: qa` | QA Engineer |
 | 9 | `stage: gates` | Run the gates as Running the Gates describes. Add a `## History` line either way |
-| 10 | `stage: review` | Reviewer, self mode |
+| 10 | `stage: review` | Reviewer: late mode when the feature has shipped before (`## History` has an integrator line with a PR URL) and `reviewed` is set, else self mode |
 | 11 | `stage: ship` | Integrator. Run 1 ends on a `ship-approval` stop (row 1). After the user approves, the Integrator's run 2 ships |
+| 11b | `stage: done`, and `git rev-parse HEAD` differs from `commit` in `## Gates` | Commits were added after shipping. Set `stage: gates`, add a `## History` line, and continue with row 9 |
 | 12 | `stage: done` | Report the PR URL from `## History` and finish |
 
 Notes on the loop:
@@ -69,6 +70,7 @@ Notes on the loop:
 - **A stop cleared without you:** after each role ends, read the `## History` lines it added. If a `stop <type>` line among them is followed by another line from the same run, the stop was answered inside that run and never went through row 1. Do not take the next row. Show the user both lines verbatim, ask whether that answer was theirs, and wait. Continue only when they confirm it; otherwise tell them the run's later changes rest on an answer they did not give, and wait for their direction.
 - **A failed push or PR creation** is a `source: integrator`, `route: user` finding at `stage: ship`. When the user says the cause is fixed, or that they opened the PR themselves, set its `status` to `resolved (answered, no change)`, leave `stage: ship`, and run no gates. Until then it stays open; never record it as `accepted by user`. Row 11 then starts the Integrator at Run 1: its Readiness checks send a changed commit back to the gates and the Reviewer, and it needs a new `ship-approval` before it pushes again.
 - **An environment finding sent to the user** has `route: user` and a `detail` that starts with `Environment:`. When the user says the environment is fixed, set its `status` to `resolved (environment)`, leave `stage` as it is, and run no gates: the role that raised it runs again, which is the check. Until then it stays open; never record it as `accepted by user`, because a required browser run is never skipped.
+- **A stacked branch whose parent has merged** (`state-machine` Section 3), with its own PR still open: before rows 9 to 12, fetch the new base and run `git merge-base --is-ancestor <base-ref> HEAD`. If it fails, tell the user to merge the new base into this branch, and wait: until then the diff also shows the parent's changes. You never merge it yourself. After the merge, row 11b takes the branch through the gates, a late review, and the Integrator, which retargets the PR.
 - **No progress guard:** if the same row fires three times in a row without `status.md` or the findings changing in between, stop and tell the user what is repeating. Do not keep spending runs.
 - **Running the gates.** Every gates run, here and in row 2, follows these steps:
   1. `git status --porcelain` must print nothing outside `.gsd/`. If it prints something, do not run the gates: show the user the files, wait, and check again after they answer. Do not commit, discard, or stash anything yourself.
@@ -95,6 +97,7 @@ State: .gsd/<slug>/
 | QA Engineer | `Run QA for this feature.` |
 | Reviewer, row 6b | `Plan mode. Review this feature's spec and plan.` |
 | Reviewer, row 10 | `Self mode. Review this feature.` |
+| Reviewer, row 10, late mode | `Late mode. Review the commits since the last review.` |
 | Integrator, run 1 | `Run 1.` |
 | Architect, row 4 | `Remediation Mode. Plan the open findings with route: architect.` |
 | Environment fixer, row 3 | `Fix the open findings with route: environment.` |

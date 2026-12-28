@@ -71,6 +71,7 @@ In Investigation & Recovery and in Remediation:
    - **On a branch other than `<base-branch>` that has no `.gsd/<slug>/` folder and no commits of its own** (`git log <base-ref>..HEAD` is empty, with the base ref as `state-machine` Section 3 defines it): this is a fresh branch made for this work, typically a new worktree. Use it. Its slug is the feature's slug.
    - **On a branch other than `<base-branch>` that has its own commits or its own folder:** do not assume it is related. Tell the user which branch you are on and ask whether this work belongs on it or on a new branch from `<base-branch>`. Wait for the answer.
    - **On `<base-branch>`:** deduce a branch name from the **Branch naming** convention (by default `feature/`, `fix/`, or `chore/` plus a kebab-case short description). You create it in Phase 4, after approval.
+   - **Work stacked on another feature's open PR** (the user or that feature's `## Decisions` says so): `<base-branch>` here and in Phases 2 and 4 is the parent's branch, and so is the spec's **Base Branch**.
 7. **Recovery modes only:** read `status.md` and `notes.md` of the active feature before anything else. Never re-plan work that `status.md` shows as done.
 
 ## Phase 2: Mandatory Codebase Investigation (Standard Mode and RFC Mode)
@@ -82,11 +83,12 @@ In Investigation & Recovery and in Remediation:
      - when the work will get a new branch, leave the checkout as it is and read the code at the base ref in every step below (`git show <base-ref>:<path>`, `git grep <pattern> <base-ref>`).
      - when the user chose to work on a branch with its own commits, leave it as it is.
 2. **Read the code** related to the request.
-3. **Map existing patterns.** Read two or three concrete examples of how similar features are already implemented. Note the patterns, naming, folder structure, and libraries.
-4. **Identify integration points.** Read the files that will change or that the new code must integrate with. Note their exports, interfaces, types, and dependencies.
-5. **Check for prior art.** Do not reinvent what exists.
-6. **External research,** when the technology or library is unfamiliar: gather concrete values and known pitfalls.
-7. **Skill selection.** List the available skills and read each one's `description`. Select those whose description matches this work, load each in full, and use it to shape the spec.
+3. **Find the other places.** For each data shape, lookup rule, or user-facing claim the work adds or changes, find every other place that reads, renders, or states it, including the other clients `project-context.md` names. Plan for the ones that must agree, and name them in the spec.
+4. **Map existing patterns.** Read two or three concrete examples of how similar features are already implemented. Note the patterns, naming, folder structure, and libraries.
+5. **Identify integration points.** Read the files that will change or that the new code must integrate with. Note their exports, interfaces, types, and dependencies.
+6. **Check for prior art.** Do not reinvent what exists.
+7. **External research,** when the technology or library is unfamiliar: gather concrete values and known pitfalls.
+8. **Skill selection.** List the available skills and read each one's `description`. Select those whose description matches this work, load each in full, and use it to shape the spec.
    - Do not select the workflow's own skills (`state-machine`, `git-standards`, `review`, `testing-standards`, `grilling`, `simplicity-standards`, `gates`, `architect`, `coordinator`, `pm`, `lavish`, `evidence`, `pr-standards`, `rfc`) or the user-invoked toolkits (`impeccable`, `back-prop`).
    - **Copy work:** marketing or page copy selects `copywriting` when new copy is written and `copy-editing` when existing copy is revised. In-app microcopy (button labels, error messages, form hints, empty states) does not count.
    - **UI work:** follow explicit design directives in the request and the project's existing design system.
@@ -198,9 +200,11 @@ Once approved:
 3. **Feature folder.** Create `.gsd/<slug>/` with:
    - `spec.md` in the structure below;
    - `plan.xml` in the template below;
-   - `status.md` in the `state-machine` format, with `stage: plan-review` (or `stage: build` for a small ticket, below), `stop: none`, an empty `runtimes:` line, every task listed unticked, and one `## History` line;
+   - `status.md` in the `state-machine` format, with `stage: plan-review` (or `stage: build` for a small ticket, below), `stop: none`, empty `runtimes:` and `reviewed:` lines, every task listed unticked, and one `## History` line;
    - `notes.md` with the five section headings from the `state-machine` skill, and your approach, trade-offs, and key decisions under `## Decisions`;
    - `mockups/`, the approved mockups, when the work needs them.
+
+   **Stacked PRs:** each PR is its own feature, with its own branch, folder, spec, plan, and full pipeline run, so that QA, the gates, and the review run on every branch. Write the files for the first PR only, and list the later ones under `## Decisions`. Tell the user to run `/architect` for each later one once the PR below it is open.
 
    **Small ticket:** the plan review is skipped only when all three hold: the plan has one or two tasks, Protected Behaviors reads `None - this work changes no behavior`, and **Ask first** reads `None`. Then set `stage: build` and say in the `## History` line that the plan review was skipped.
 4. **Finish.** Tell the user the plan is ready and that the coordinator can run it, starting with an independent review of the spec and plan unless the ticket is small.
