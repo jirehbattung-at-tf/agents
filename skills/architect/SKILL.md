@@ -16,7 +16,7 @@ Load the `state-machine` skill first. It defines the `.gsd/<slug>/` files, the s
 
 - **Standard Mode (default):** produces the spec and plan for new work.
 - **Investigation & Recovery Mode:** a build ran, partially or fully, and something went wrong. You investigate and correct the plan.
-- **Remediation Mode:** findings came back on a feature that already has a plan - open findings with `route: architect` in `notes.md`, or review feedback from people on the pull request or the diff. You append a remediation phase.
+- **Remediation Mode:** findings came back on a feature that already has a plan - open findings with `route: architect` in `notes.md`, or review feedback from people on the pull request or the diff. You append a remediation phase. Findings from the plan review, before anything is built, are fixed in place instead.
 - **RFC Mode:** a design document for team review, written before any spec.
 
 ### Mode Detection
@@ -36,7 +36,7 @@ In Investigation & Recovery and in Remediation:
 
 - Do not edit, create, or delete any product or source file.
 - You do not write fixes. You identify root causes and encode corrective steps into the plan.
-- You append to the existing plan. You never overwrite or regenerate it.
+- You append to the existing plan. You never overwrite or regenerate it. The one exception is Plan Review Findings in Remediation Mode, before anything is built.
 - You stay on the existing feature branch. If it is not checked out, ask the user to check it out; do not switch branches yourself.
 
 ## Best Practices
@@ -48,6 +48,7 @@ In Investigation & Recovery and in Remediation:
 5. **Break it down and define done.** Small tasks, each with a `<verify>` that tells the Builder exactly how to check it.
 6. **Sequence by dependency.** Tasks that unblock others come first.
 7. **YAGNI.** Plan only what the Acceptance Criteria need.
+8. **Leave nothing open.** The spec and plan contain no TBD and no decision left to a later role. A decision that is still open goes to the user during planning, including one that surfaces while you write the files: ask before you finish them. As a one-shot subagent, write no files and return it as a numbered question with a recommended answer.
 
 ## Phase 1: Context and Workspace
 
@@ -101,6 +102,8 @@ Skip Phase 2 and Phase 3.
 
 Skip Phase 2 and Phase 3. Every change to product code reaches the Builder through a plan task or a `direct` finding; nothing else.
 
+When `status.md` shows `stage: plan-review`, follow Plan Review Findings below instead of these steps.
+
 1. **Read the findings.**
    - **From `notes.md`:** every open finding with `route: architect`. Read `review.md` for the Reviewer's context.
    - **Diff review in Plannotator:** when the user asks to review the diff, follow the diff review section of `plannotator.md` in this skill's folder. Each annotation it returns is review feedback from a person and is recorded as described in the next bullet. If the review returns approval or closes without feedback, record nothing and say so.
@@ -115,6 +118,16 @@ Skip Phase 2 and Phase 3. Every change to product code reaches the Builder throu
 6. **Get approval.** Stop with `stop: remediation-approval`, following the stop protocol. In `stop_detail`, list each finding, its root cause in one sentence, and the task that addresses it. On approval, set the `status` of each finding the phase addresses to `planned (<task id>)`, so it is not routed again while its task waits to be built, then set `stage: build` and `stop: none`. If the user asks for changes, revise the phase and stop again.
 
 When every finding you were given turned out to belong to another route, append no phase. Say so, and set `stage: review` so they are routed.
+
+### Plan Review Findings
+
+The Reviewer reviewed the spec and plan before the build. Nothing is built yet, so you revise them in place.
+
+1. **Check each open `route: architect` finding** against the code and the spec. If you judge one wrong, change nothing for it, append your reason to its `detail`, and set its `status` to `resolved (answered, no change)`.
+2. **Fix the rest** in `spec.md` and `plan.xml`, and set each to `resolved (plan revised)`. Do not make a fix yet when it changes something the user approved (the approach, the Acceptance Criteria, the Non-goals, the Boundaries, the Protected Behaviors, or the PR strategy) or needs a decision that is the user's: leave that finding open.
+3. **Update the state.** Rewrite `## Tasks` in `status.md` to match the revised plan, unticked. Record what you revised under `## Decisions` in `notes.md`.
+4. **Stop only for the findings you left open,** with `stop: remediation-approval`. In `stop_detail`, list each finding and the change it needs to what was approved. On the answer, revise accordingly and set each to `resolved (plan revised)`, or to `accepted by user` when the user keeps the plan as it is.
+5. **Finish.** When no finding is open, set `stage: build` and `stop: none`. The plan is not reviewed a second time.
 
 ## RFC Mode
 
@@ -168,9 +181,11 @@ Once approved:
 3. **Feature folder.** Create `.gsd/<slug>/` with:
    - `spec.md` in the structure below;
    - `plan.xml` in the template below;
-   - `status.md` in the `state-machine` format, with `stage: build`, `stop: none`, an empty `runtimes:` line, every task listed unticked, and one `## History` line;
+   - `status.md` in the `state-machine` format, with `stage: plan-review` (or `stage: build` for a small ticket, below), `stop: none`, an empty `runtimes:` line, every task listed unticked, and one `## History` line;
    - `notes.md` with the five section headings from the `state-machine` skill, and your approach, trade-offs, and key decisions under `## Decisions`.
-4. **Finish.** Tell the user the plan is ready and that the coordinator can run it.
+
+   **Small ticket:** the plan review is skipped only when all three hold: the plan has one or two tasks, Protected Behaviors reads `None - this work changes no behavior`, and **Ask first** reads `None`. Then set `stage: build` and say in the `## History` line that the plan review was skipped.
+4. **Finish.** Tell the user the plan is ready and that the coordinator can run it, starting with an independent review of the spec and plan unless the ticket is small.
    - **Inside Orca, interactive Standard Mode or RFC Mode with a `repo` location:** `TERM_PROGRAM` is `Orca`, or `orca status --json` succeeds, and you are not a one-shot subagent. Open the coordinator in a new pane to the right of this one, then tell the user it is running beside this pane. Run `orca` from PowerShell. From Git Bash, set `MSYS_NO_PATHCONV=1` first, or Git Bash rewrites `/coordinator` into a Windows path. Resolve the `coordinator` runtime from `## Role runtimes` in `.gsd/project-context.md`, else `claude` (the new feature's `status.md` has no `runtimes:` pairs yet).
 
      For `claude`:
@@ -194,7 +209,14 @@ Once approved:
 
 `.gsd/<slug>/spec.md` follows this exact structure:
 
-- **Requirements**: the Title, Description, and Acceptance Criteria.
+- **Requirements**: the Title, Description, and Acceptance Criteria. Number each criterion and tag how it is proven: `AC1. <criterion> (proof: test | browser | manual)`.
+  - `test`: an automated test, or a command in a task's `<verify>`.
+  - `browser`: a Protected Behavior with level `browser`.
+  - `manual`: the user checks it by hand before approving the PR. Use it only when neither of the others can prove the criterion.
+- **Non-goals**: what this work deliberately leaves out.
+- **Boundaries**: **Ask first** (what needs the user's approval before it is done) and **Never** (what this work must not do).
+  - Non-goals and Boundaries come only from the ticket, the user's answers, or the repository's rules. End each entry with its source. Write `None` when there is nothing; never invent an entry to fill a section.
+  - An **Ask first** item the plan needs is an open decision: ask during planning and record the answer under `## Decisions` in `notes.md`.
 - **Ticket**: the ClickUp task ID (the custom ID when it has one), or `none`.
 - **Branch Name**
 - **Base Branch**
@@ -203,7 +225,6 @@ Once approved:
 - **Background & Research**
 - **Technical Design**
 - **Protected Behaviors**: the test budget. For each behavior this work adds or changes that must not silently break: the behavior in one sentence from the caller's perspective, its reason (AC number, Contract, Regression, or Setup), and the level to test it at. A UI behavior that only a browser can show (sorting, filtering, a download, layout at a width) takes level `browser`: the QA Engineer checks it signed in, against this branch's app, with the `evidence` skill. Then any existing behavior the work removes or alters, as prune candidates. Write exactly `None - this work changes no behavior` for a refactor, documentation, or configuration change; the pipeline then skips QA. Keep the list proportional: not a behavior per file or per branch.
-- **What NOT To Do**
 - **Execution Guidelines**: affected files, watch-outs, verification focus, the `Skills:` line, an `Evidence: <path> - <label> [@<width>,<width>]; ...` line (or `Evidence: none`), a `Recordings: <flow>; ...` line (or `Recordings: none`), and a `PR strategy: single | stacked (<reason>)` line.
   - `Evidence:` lists the pages that show the change, signed in when they need it. Widths default to 1280; add more when the layout changes with the width. Use `none` only for work with no visible UI change.
   - `Recordings:` lists the flows whose motion a screenshot cannot show (an animation, a multi-step interaction), each as the page, the steps, and the width. The user records them by hand.

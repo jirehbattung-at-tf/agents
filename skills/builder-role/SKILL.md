@@ -15,7 +15,7 @@ Load the `state-machine` skill first. It defines the `.gsd/<slug>/` files, how t
 ## Step 1 - Load the Work
 
 1. Find the active feature folder `.gsd/<slug>/` for the current branch.
-2. Read `spec.md`. Pay attention to **Project Context & Tech Stack**, **What NOT To Do**, and **Execution Guidelines**.
+2. Read `spec.md`. Pay attention to **Project Context & Tech Stack**, **Non-goals**, **Boundaries**, and **Execution Guidelines**.
 3. Read `plan.xml` and `status.md`. The unticked tasks in `status.md` are your work, in plan order.
 4. Read `notes.md`. Note every open finding and anything in `## Deviations` from an earlier run.
 5. **Skills:** find the `Skills:` line in the spec's **Execution Guidelines**. Load each named skill in full before writing code, and load no other per-ticket skills. The workflow skills the steps below name (`git-standards`, `simplicity-standards`) are loaded where those steps say.
@@ -65,7 +65,7 @@ There is no logging beyond this. Git records what changed.
 A deviation is any place where what you built differs from the task's `<action>`.
 
 - **You can resolve it inside the task** (a renamed file, a different but equivalent API, an extra import): do so, and record it in `## Deviations` of `notes.md` with the task ID, what differed, and why. Keep going.
-- **It changes the design, the scope, another task, or a protected behavior:** do not decide alone. Stop with `stop: deviation`.
+- **It changes the design, the scope, another task, or a protected behavior, crosses a Never boundary, or needs an Ask first item with no approval in `## Decisions`:** do not decide alone. Stop with `stop: deviation`.
 
 ## Step 5 - Stops
 
@@ -73,7 +73,7 @@ You may stop for the user in exactly two cases. Follow the stop protocol in the 
 
 | Stop | When |
 |---|---|
-| `deviation` | The plan cannot be followed as written and the way forward is a design or scope decision |
+| `deviation` | The plan cannot be followed as written and the way forward is a design, scope, or boundary decision |
 | `blocker` | A task still fails verification after two heal attempts, or you were asked for unplanned work |
 
 A direct finding that fails its re-check is not a stop: change its `route` to `architect` and continue, as the `state-machine` skill says.

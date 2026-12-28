@@ -22,7 +22,7 @@ The repository can live at any path. It is installed into the tools that use it 
 | **Coordinator** | `/coordinator` | Runs the plan through the roles below, runs the gates, and brings you in only at a stop. It routes; it never writes content or answers for you. | Status lines only |
 | **Builder** | run by the coordinator | Implements the plan's tasks, one atomic commit each. Builds only what was planned. | Source code |
 | **QA Engineer** | run by the coordinator | Writes the smallest set of tests that protects what the feature changed, and checks UI behavior signed in, in a real browser. Never edits source. | Tests and browser checks |
-| **Reviewer** | run by the coordinator, or `/reviewer` | Reviews the finished branch against its spec. Also reviews another developer's PR against its ticket. | Review files only |
+| **Reviewer** | run by the coordinator, or `/reviewer` | Reviews the spec and plan before the build, and the finished branch against its spec. Also reviews another developer's PR against its ticket. | Review files only |
 | **Integrator** | run by the coordinator | Checks that the gates passed at the current commit, captures before and after screenshots signed in, drafts the PR, and after you approve, pushes and opens it. | The PR draft only |
 | **PM** | `/pm` | Turns a PRD, rough idea, or approved RFC into prioritized ClickUp tickets. | ClickUp tasks |
 
@@ -39,7 +39,10 @@ you ── ticket ──> Architect ── proposal ──> you approve         
                       │
                       └─ spec + plan
                              │
-Coordinator ──> Builder ──> QA ──> gates ──> Reviewer ──> Integrator ── PR draft ──> you approve   (gate 3)
+Coordinator ──> Reviewer (spec + plan) ──> Architect revises, if needed
+                      │
+                      v
+                   Builder ──> QA ──> gates ──> Reviewer ──> Integrator ── PR draft ──> you approve   (gate 3)
                    ^                             │                                        │
                    └──── fixes, routed by rule ──┘                                   push + PR
 
@@ -56,6 +59,8 @@ Coordinator ──> Builder ──> QA ──> gates ──> Reviewer ──> In
 
 Roles do not stop to report progress or to re-confirm approved work.
 
+Before the build, a fresh Reviewer reviews the spec and plan once. The Architect revises them from the findings, and comes back to you only when a fix changes something you approved. A small ticket skips this review: one or two tasks, no behavior change, and nothing under Ask first.
+
 ### How fixes are routed
 
 Every problem a role raises is a **finding** with a route. The first rule that matches wins:
@@ -65,7 +70,7 @@ Every problem a role raises is a **finding** with a route. The first rule that m
 | `user` | AI attribution in commit history, or a finding that came back after its fix | You decide |
 | `qa` | The finding concerns test code only | QA Engineer |
 | `direct` | It names the exact location to change, changes no protected behavior, and a failing test or gate check already proves it | Builder, with no re-planning |
-| `architect` | Everything else | Architect plans a phase, you approve it, Builder builds it |
+| `architect` | Everything else | Architect plans a phase, you approve it, Builder builds it. Before the build, the Architect revises the plan in place |
 
 When the spec's Protected Behaviors read `None - this work changes no behavior`, QA is skipped.
 
