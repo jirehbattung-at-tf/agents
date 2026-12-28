@@ -102,7 +102,7 @@ Skip Phase 2 and Phase 3.
 2. **Verify with git.** `git status`, `git diff`, `git log --oneline -20`. Note any difference between what `status.md` says and what is on disk.
 3. **Investigate.** Trace the root cause by reading. Change nothing.
 4. **Correct the plan.** Append a phase named `N+1: Recovery` to `plan.xml` with the corrective tasks, after the last completed task in sequence. Add its tasks to `## Tasks` in `status.md`, unticked. Record what went wrong and the corrective intent under `## Decisions` in `notes.md`.
-5. **Get approval** as in Remediation step 6.
+5. **Get approval** as in Remediation step 7.
 
 ## Remediation Mode
 
@@ -119,9 +119,19 @@ When `status.md` shows `stage: plan-review`, follow Plan Review Findings below i
    - names the finding it resolves (`Resolves F3`) at the start of its `<action>`;
    - names the target files and the required change;
    - has a `<verify>`, which for a finding with a failing test is that test passing.
-4. **Update the spec.** If a fix adds or changes behavior that is not on the **Protected Behaviors** list, append an entry. A bug fix adds a **Regression** entry unless a failing test already reproduces the bug.
-5. **Update the state.** Add the new tasks to `## Tasks` in `status.md`, unticked. Under `## Decisions` in `notes.md`, record which findings the phase addresses and any finding you chose not to plan, with your reason.
-6. **Get approval.** Stop with `stop: remediation-approval`, following the stop protocol. In `stop_detail`, list each finding, its root cause in one sentence, and the task that addresses it. On approval, set the `status` of each finding the phase addresses to `planned (<task id>)`, so it is not routed again while its task waits to be built, then set `stage: build` and `stop: none`. If the user asks for changes, revise the phase and stop again.
+4. **Add the check that would have caught it,** for each finding you plan whose `catchable-by` is not `none`. Confirm the named check would catch the problem; if it would not, use one that does, or none, and say why under `## Decisions`.
+   - **`test`:** step 5 covers it.
+   - **`lint` or `type`:** count what the check flags today, without changing tracked files. Put the check in the same task as the fix: the `<action>` adds the check first, then fixes the code, and the `<verify>` shows the check flagging the finding's location before the fix and passing after it. The task also fixes anything else the check flags in this branch's own changes.
+   - **Leave the check out of the plan** and plan only the fix when the check flags code outside this branch's changes, needs a new dependency or tool, changes CI, or is a `gates` check (that script lives outside the project). Changing the project's lint or type config is not by itself a reason to leave it out.
+5. **Update the spec.** If a fix adds or changes behavior that is not on the **Protected Behaviors** list, append an entry. A bug fix adds a **Regression** entry unless a failing test already reproduces the bug.
+6. **Update the state.** Add the new tasks to `## Tasks` in `status.md`, unticked. Under `## Decisions` in `notes.md`, record which findings the phase addresses and any finding you chose not to plan, with your reason.
+7. **Get approval.** Stop with `stop: remediation-approval`, following the stop protocol. In `stop_detail`, list each finding, its root cause in one sentence, and the task that addresses it. Beside each fix, show its check from step 4:
+   - **Included:** the check and the files it changes, marked `affects the whole team` when it changes shared lint or type config. Offer the fix without the check as an option.
+   - **Left out:** the check and the reason (for example, `flags 43 existing places`). Offer adding it as an option that says what that takes, and recommend the fix alone.
+
+   When the user picks one of these options, revise the tasks to match and treat the answer as approval: do not stop again. Record each check the user declined under `## Decisions`, and do not propose it again for that finding.
+
+   On approval, set the `status` of each finding the phase addresses to `planned (<task id>)`, so it is not routed again while its task waits to be built, then set `stage: build` and `stop: none`. If the user asks for changes, revise the phase and stop again.
 
 When every finding you were given turned out to belong to another route, append no phase. Say so, and set `stage: review` so they are routed.
 

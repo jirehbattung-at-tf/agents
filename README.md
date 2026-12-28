@@ -72,6 +72,8 @@ Every problem a role raises is a **finding** with a route. The first rule that m
 | `direct` | It names the exact location to change, changes no protected behavior, and a failing test or gate check already proves it | Builder, with no re-planning |
 | `architect` | Everything else | Architect plans a phase, you approve it, Builder builds it. Before the build, the Architect revises the plan in place |
 
+The Reviewer also names the lint rule, type, test, or gates check that would have caught each finding. When the Architect plans the fix, it plans that check with it, and you approve both together. A check that flags existing code, needs a new dependency or tool, changes CI, or belongs in the gates script is left out of the plan and offered to you at the same stop.
+
 When the spec's Protected Behaviors read `None - this work changes no behavior`, QA is skipped.
 
 ---
