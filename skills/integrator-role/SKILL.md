@@ -45,11 +45,11 @@ Fetch the base and take the base ref as `state-machine` Section 3 defines them, 
 
 ### 4. Draft the PR
 
-Load the `pr-standards` skill. Read `.gsd/project-context.md` (`## Conventions`), `spec.md`, `notes.md`, `review.md`, and the QA Engineer's browser check results in `.gsd/<slug>/checks/results.json` when it exists. Run `git log <base-ref>..HEAD --oneline` for what was actually built.
+Load the `pr-standards` skill. Read `.gsd/project-context.md` (`## Conventions`), `spec.md`, `notes.md`, and the QA Engineer's browser check results in `.gsd/<slug>/checks/results.json` when it exists. Run `git log <base-ref>..HEAD --oneline` for what was actually built.
 
 Write the draft by `pr-standards` to `.gsd/<slug>/pr.md`: the title on the first line, a blank line, then the description. `pr.md` sits in `.gsd/<slug>/`, so `./evidence/...` references resolve against it.
 
-Take the test and lint commands with their results, and the warnings, from `## Gates` of `status.md`, with the Base Freshness result. Use the warnings for the Notes for reviewers section.
+Take the test and lint commands with their results, and the warnings, from `## Gates` of `status.md`, with the Base Freshness result. A warning goes in the Notes for reviewers section only when `pr-standards` allows it there.
 
 The title and description contain no AI attribution and no session link (Rule Zero of the `git-standards` skill).
 
@@ -86,7 +86,7 @@ If the answer asks for changes to the draft, edit `pr.md`, repeat Base Freshness
    ```
    If `gh pr create` exits non-zero but prints a PR URL, the PR exists and only some uploads failed: record the URL, report the failed attachments, and do not retry `create`. If it fails with no URL (not authenticated, no remote), that is a failure: the user fixes the cause, or opens the PR from `pr.md` themselves, which the next run finds in step 3.
 5. **Record.** Set `stage: done` and `stop: none` in `status.md`, and append a `## History` line with the PR URL. Never write `stage: done` without a PR URL.
-End with the PR URL and the warnings that were carried into the description.
+End with the PR URL and the warnings from `## Gates`.
 
 ## Stops
 

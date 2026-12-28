@@ -26,12 +26,12 @@ The subject is in imperative mood, has no trailing period, and the whole title i
 
 ## Body
 
-Short, bullets not prose, each fact once, exact file paths and commands. Every PR has the first three sections, in this order.
+Short, bullets not prose, each fact once. State what changed; do not justify or explain it beyond the one why in the Summary. Every PR has the first three sections, in this order.
 
 The body describes the change as it now stands, for a reviewer reading the diff. The workflow's own records stay in `.gsd/<slug>/`, so the body never contains:
 
 - the build's history: departures from the plan, what was tried, what changed between runs;
-- what was not done or not tested;
+- what was not done or not tested, including review suggestions left unfixed;
 - placeholders or to-dos, such as a recording still to be added;
 - statements that something is absent or does not apply ("no before screenshot", "none", "N/A"). When a line has nothing to say, leave it out.
 
@@ -42,23 +42,21 @@ The body describes the change as it now stands, for a reviewer reading the diff.
 
 ### Changes
 
-What changed, grouped by area, with file paths. Under the area it belongs to:
+One short line per meaningful change. No supporting edits and no file-by-file listing.
 
-- for changes touching authorization, data exposure, or money: who can do what, and how it is enforced;
-- supporting edits outside the main change, docs included.
+A change touching authorization, data exposure, or money gets a line saying who can do what.
 
 ### How to Test
 
-What was run and what it proved. Never write that something was not checked in a browser: a check that could not run blocks the PR instead.
+What was run and whether it passed, not what it proved. Never write that something was not checked in a browser: a check that could not run blocks the PR instead.
 
-- The exact commands run and their results.
+- Each exact command run, with pass or fail.
 - Each browser check from `.gsd/<slug>/checks/results.json`: the check's name, `passed`, and its screenshot as `![<name>](./checks/check-<name>.png)`.
 
 ### Notes for reviewers
 
-Only when there is something to say:
+Only what must be acted on before merging. Most PRs do not have this section:
 
-- open questions, only a decision the reviewer must make before merge that changes the code and that the workflow could not settle at a stop: each as the question, the options, and the file it affects. Never a question the spec, `notes.md`, or the code already answers, a suggestion, a follow-up idea, or a request for general feedback. Most PRs have none;
+- open questions, only a decision the reviewer must make before merge that changes the code and that the workflow could not settle at a stop: each as the question, the options, and the file it affects. Never a question the spec, `notes.md`, or the code already answers, a suggestion, a follow-up idea, or a request for general feedback;
 - approvals needed, including each `protected-file` gate warning unless the plan called for that file;
-- merge order or rollout steps (migrations, a needed rebase);
-- the suggestions in `review.md` and `suggestion` findings in `notes.md` that were not fixed.
+- merge order or rollout steps (migrations, a needed rebase).
