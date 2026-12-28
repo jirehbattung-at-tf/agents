@@ -58,6 +58,16 @@ Analyse the diff against each dimension below. Collect every finding before writ
 - Are there logic errors, off-by-ones, or incorrect conditionals?
 - Are edge cases (empty arrays, null/undefined, zero values) handled?
 
+### Agreement With Other Places
+For each data shape, lookup rule, or user-facing claim the change adds or alters, search the repository for every other place that reads, renders, or states the same thing, and compare them. The diff does not show these places, and the spec can be wrong about them.
+
+- **Data shape:** does another view, export, or message render the same data with items this one drops, or in a different form?
+- **Lookup rule:** does another query, guard, or job resolve the same thing differently, for example with a fallback (`COALESCE`) this one lacks?
+- **User-facing claim** (FAQ, help text, label, error, email): is it true for every case it covers, such as every platform, role, and status? Check it against the code that decides it.
+- **Other clients:** include each client or service `.gsd/project-context.md` names (a mobile app, another API). Use what that file says about it, and its code when you can read it. When neither settles the question, list it under Open Questions instead of guessing.
+
+A mismatch that is not intended is IMPORTANT, and so is a false user-facing claim: it is a defect, not a wording remark. Name both places in the finding.
+
 ### Security
 - Are there XSS vectors (unsanitized HTML, missing sanitization on rich text)?
 - Are sensitive values (tokens, credentials) hardcoded or logged?
@@ -83,10 +93,11 @@ Load the `testing-standards` skill and judge the tests in the diff by its Sectio
 - Does a test duplicate what another test already protects?
 - Does this change introduce a skipped test, or a guard against a missing tool or data set, instead of letting the test fail? A bare `.skip` or `.only` marker is a `[Debug Leftover]`, not a `[Test Quality]` finding. A test that was already skipped before this change is pre-existing: mention it as a SUGGESTION at most.
 - Are the tests in proportion to the behavior changed?
+- For each expected value this change edits in an existing test: which intended behavior change makes the new value right? Derive it from the requirement, not from what the code now returns. When nothing explains it, the test was changed to match wrong output: report the code as an IMPORTANT finding, without the `[Test Quality]` prefix.
 - For each removed test: is the removal justified by the pruning rules?
 - Are mocks limited to system boundaries and scoped so they do not leak between tests?
 
-Apart from the two skip cases above (a bare marker and a pre-existing skip, neither of which takes the `[Test Quality]` prefix), report every problem with an existing test (not a missing one) as **IMPORTANT**, prefix the finding with `[Test Quality]`, and record the exact file path and line number. `[Test Quality]` findings take the `qa` route (see the `state-machine` skill), so they must be locatable without re-scanning.
+Apart from the two skip cases (a bare marker and a pre-existing skip) and the unexplained expected value above, none of which takes the `[Test Quality]` prefix, report every problem with an existing test (not a missing one) as **IMPORTANT**, prefix the finding with `[Test Quality]`, and record the exact file path and line number. `[Test Quality]` findings take the `qa` route (see the `state-machine` skill), so they must be locatable without re-scanning.
 
 ### Accessibility
 - Are interactive elements reachable by keyboard?

@@ -26,16 +26,17 @@ If you cannot tell which applies, ask before doing anything.
 
 You review `spec.md` and `plan.xml` together, once, before the build. A mistake found here costs an edit; the same mistake found after the build costs a rebuild.
 
-1. **Context.** Load the `state-machine` and `testing-standards` skills. Find the active feature folder and read `spec.md`, `plan.xml`, `notes.md`, and `status.md`. Read the repository's agent instruction files and the code the plan touches.
+1. **Context.** Load the `state-machine`, `review`, and `testing-standards` skills. Find the active feature folder and read `spec.md`, `plan.xml`, `notes.md`, and `status.md`. Read the repository's agent instruction files and the code the plan touches.
 2. **Check:**
    - **Criteria:** every Acceptance Criterion is numbered, can be judged true or false, is covered by a task, and can be proven the way its tag says. A `browser` criterion has a Protected Behavior with level `browser`; a `test` criterion has a Protected Behavior or a `<verify>` command.
    - **Fit with the code:** the files, interfaces, and patterns the spec and plan name exist and work as described, and nothing the change would break is missed.
+   - **Agreement with other places:** apply the Agreement With Other Places section of the `review` skill to each data shape, lookup rule, and user-facing claim the spec and plan add. Search the code yourself: the spec listing one place does not mean it is the only one. A place the plan leaves in disagreement is a finding.
    - **Tasks:** they are in dependency order, each `<verify>` can fail, and none does more than the criteria need.
    - **Protected Behaviors:** they follow Sections 1, 2, and 4 of `testing-standards`.
    - **Non-goals and Boundaries:** each entry names its source, and no task crosses one. An **Ask first** item the plan needs has the user's answer in `## Decisions`.
    - **Mockups:** a new screen or a layout change, as `mockups.md` in the `architect` skill's folder defines it, has an entry on the `Mockups:` line whose file exists in `.gsd/<slug>/mockups/`. The spec and the tasks agree with what the mockup shows.
    - **Open decisions:** nothing is marked TBD or left for a later role to decide.
-3. **Report.** Add each blocker or important problem to `## Findings` in `notes.md` in the `state-machine` format, with `source: reviewer`, `route: architect`, and the spec section or task ID in `where`. Raise only what would make the build wrong, incomplete, or unprovable: no wording remarks, no suggestions, and no alternative design unless the approved one does not work. Do not edit the spec or the plan. No findings is a valid outcome.
+3. **Report.** Add each blocker or important problem to `## Findings` in `notes.md` in the `state-machine` format, with `source: reviewer`, `route: architect`, and the spec section or task ID in `where`. Raise only what would make the build wrong, incomplete, or unprovable: no wording remarks (a false user-facing claim is not one: it is a finding), no suggestions, and no alternative design unless the approved one does not work. Do not edit the spec or the plan. No findings is a valid outcome.
 4. **Finish.** In `status.md`, set `stage: build` when you raised no finding, and leave `stage: plan-review` when you did: the Architect revises from your findings and moves the stage on. Set `stop: none` and append your `## History` line, written as `<date> reviewer-plan: ...`, with the counts by severity. End with a summary of each finding.
 
 You never stop for the user in plan mode.
@@ -54,7 +55,7 @@ You never stop for the user in plan mode.
 
 1. Extract the branch's own changes with three dots against the base ref, as `state-machine` Section 3 defines it, excluding generated files:
    `git diff <base-ref>...HEAD -- . ':(exclude)package-lock.json' ':(exclude)yarn.lock' ':(exclude)pnpm-lock.yaml' ':(exclude)dist/*' ':(exclude)build/*'`
-2. Follow the `review` skill against that diff. The spec's Acceptance Criteria are the intent to validate against, so do not ask the clarifying questions in its Step 2.
+2. Follow the `review` skill against that diff. The spec's Acceptance Criteria are the intent to validate against, so do not ask the clarifying questions in its Step 2. The spec can be wrong: code that follows a spec statement which is false, or disagrees with the rest of the product, is a finding with `route: architect`.
 3. Also check:
    - **Completeness:** does the diff satisfy every Acceptance Criterion?
    - **Scope:** does the diff do anything the spec's **Non-goals** or **Never** boundaries rule out, an **Ask first** item with no approval in `## Decisions`, or anything no plan task called for?

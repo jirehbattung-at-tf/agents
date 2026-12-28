@@ -82,11 +82,12 @@ In Investigation & Recovery and in Remediation:
      - when the work will get a new branch, leave the checkout as it is and read the code at the base ref in every step below (`git show <base-ref>:<path>`, `git grep <pattern> <base-ref>`).
      - when the user chose to work on a branch with its own commits, leave it as it is.
 2. **Read the code** related to the request.
-3. **Map existing patterns.** Read two or three concrete examples of how similar features are already implemented. Note the patterns, naming, folder structure, and libraries.
-4. **Identify integration points.** Read the files that will change or that the new code must integrate with. Note their exports, interfaces, types, and dependencies.
-5. **Check for prior art.** Do not reinvent what exists.
-6. **External research,** when the technology or library is unfamiliar: gather concrete values and known pitfalls.
-7. **Skill selection.** List the available skills and read each one's `description`. Select those whose description matches this work, load each in full, and use it to shape the spec.
+3. **Find the other places.** For each data shape, lookup rule, or user-facing claim the work adds or changes, find every other place that reads, renders, or states it, including the other clients `project-context.md` names. Plan for the ones that must agree, and name them in the spec.
+4. **Map existing patterns.** Read two or three concrete examples of how similar features are already implemented. Note the patterns, naming, folder structure, and libraries.
+5. **Identify integration points.** Read the files that will change or that the new code must integrate with. Note their exports, interfaces, types, and dependencies.
+6. **Check for prior art.** Do not reinvent what exists.
+7. **External research,** when the technology or library is unfamiliar: gather concrete values and known pitfalls.
+8. **Skill selection.** List the available skills and read each one's `description`. Select those whose description matches this work, load each in full, and use it to shape the spec.
    - Do not select the workflow's own skills (`state-machine`, `git-standards`, `review`, `testing-standards`, `grilling`, `simplicity-standards`, `gates`, `architect`, `coordinator`, `pm`, `lavish`, `evidence`, `pr-standards`, `rfc`) or the user-invoked toolkits (`impeccable`, `back-prop`).
    - **Copy work:** marketing or page copy selects `copywriting` when new copy is written and `copy-editing` when existing copy is revised. In-app microcopy (button labels, error messages, form hints, empty states) does not count.
    - **UI work:** follow explicit design directives in the request and the project's existing design system.
