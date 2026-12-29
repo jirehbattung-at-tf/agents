@@ -125,6 +125,7 @@ Apart from the two skip cases (a bare marker and a pre-existing skip) and the un
 ### Debug Leftovers
 - Are there `console.log`, `debugger`, commented-out code blocks, or unresolved `TODO`/`FIXME` markers introduced by this change?
 - Are there `.skip` or `.only` markers left in test files?
+- Console output is not a leftover in a file that is, or is inside, a path listed in the `Console output paths` entry of `## Conventions` in `.gsd/project-context.md`. Do not report it there.
 - Is there AI attribution in comments or strings (`Generated with Claude Code`, `Co-Authored-By: Claude`, "AI-assisted", or any mention of an AI model, vendor, or tool as an author)?
 
 Report each of these as a **BLOCKER**, prefix the finding with `[Debug Leftover]`, and record the exact file path and line number. `[Debug Leftover]` findings take the `direct` route (see the `state-machine` skill), so they must be locatable without re-scanning.

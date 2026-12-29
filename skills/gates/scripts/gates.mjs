@@ -4,6 +4,7 @@
 // Run from the repository root of the project being checked:
 //   node gates.mjs --base <branch> [--test "<cmd>"] [--lint "<cmd>"]
 //                  [--protected <path,path>] [--notes <notes.md>] [--json]
+//                  [--test-rerun "<cmd with {files}>"] [--allow-console <path,path>]
 //
 // Exit code: 0 when no check failed (warnings allowed), 1 when any check
 // failed, 2 on a usage error.
@@ -15,7 +16,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
+import { parseArgs, stripVTControlCharacters } from 'node:util';
 
 const OUTPUT_TAIL_LINES = 40;
 
@@ -33,10 +34,18 @@ const SKIP_MARKER = new RegExp(
   ].join('|'),
 );
 
+// An output line that reports a failure. ERROR is uppercase only, because the
+// detail of an ordinary failure says "Error:". A test that writes no final
+// newline glues its output to the runner's FAIL line, so FAIL may follow other
+// text, but not an underscore: a code such as UPLOAD_FAILED is not a failure line.
+const FAILURE_LINE = /(?<!_)FAIL(ED)?\b|\bERROR\b|\b[Uu]nhandled ([Ee]rror|[Rr]ejection)/;
+// Characters a shell still reads inside double quotes.
+const SHELL_UNSAFE = /["$`%!]/;
+
 // Debug leftovers are not checked in prose and data files, where the words are ordinary text.
 const PROSE_FILE = /\.(md|mdx|txt|rst|xml|html|json|ya?ml|csv|lock)$/i;
 const DEBUG_LEFTOVERS = [
-  { label: 'console output', pattern: new RegExp('\\bconsole\\.' + 'log\\s*\\(') },
+  { label: 'console output', pattern: new RegExp('\\bconsole\\.' + 'log\\s*\\('), allowedOnPaths: true },
   { label: 'debugger statement', pattern: new RegExp('^\\s*debug' + 'ger\\s*;?\\s*$') },
   { label: 'unresolved marker', pattern: new RegExp('\\b(?:TO' + 'DO|FIX' + 'ME)\\b') },
 ];
@@ -126,32 +135,127 @@ export function parseAddedLines(diff) {
   return added;
 }
 
+/**
+ * The conflict between the base and the branch as { files, messages }, false
+ * when they merge cleanly, or null when git cannot check (older than 2.38, or
+ * no shared history). The exit status decides, because git can report a
+ * conflict that names no file. `git merge-tree` reads the two commits only, so
+ * the checkout is not touched.
+ */
+function mergeConflicts(base, cwd) {
+  const result = spawnSync('git', ['merge-tree', '--write-tree', '--name-only', base, 'HEAD'], {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (result.status === 0) return false;
+  if (result.status !== 1) return null;
+  // A tree ID and one conflicting file per line, a blank line, then git's messages.
+  const [names, ...messages] = result.stdout.split('\n\n');
+  return { files: names.trim().split('\n').slice(1), messages: messages.join('\n\n').trim() };
+}
+
+// Whether the file is one of the paths, or inside one of them.
+function isUnder(file, paths) {
+  return paths.map((p) => p.replace(/\/+$/, '')).some((p) => file === p || file.startsWith(`${p}/`));
+}
+
 function runCommand(command, cwd) {
   const result = spawnSync(command, { cwd, shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  const output = `${result.stdout || ''}${result.stderr || ''}`.trimEnd();
-  return { ok: result.status === 0, tail: output.split('\n').slice(-OUTPUT_TAIL_LINES).join('\n') };
+  const stdout = result.stdout || '';
+  // Stderr starts on its own line, so no failure line is glued to the end of stdout.
+  const separator = stdout && !stdout.endsWith('\n') ? '\n' : '';
+  const output = `${stdout}${separator}${result.stderr || ''}`.trimEnd();
+  return { ok: result.status === 0, output, tail: output.split('\n').slice(-OUTPUT_TAIL_LINES).join('\n') };
+}
+
+// Whether the line holds the path whole, not as part of a longer path.
+function namesPath(line, file) {
+  const escaped = file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<=^|[\\s"'\`])${escaped}(?=$|[\\s"'\`:>,])`).test(line);
+}
+
+/**
+ * The test files to rerun after a failed test command. Empty unless every
+ * failure line of the output names a test file and the branch changed none of
+ * them, so a failure that cannot be pinned on an untouched test is not rerun.
+ */
+function filesToRerun(output, base, cwd) {
+  // Both lists are relative to cwd, and NUL-separated so no path is quoted.
+  const paths = (...args) => git(args, cwd).split('\0').filter(Boolean);
+  const testFiles = paths('ls-files', '-z').filter((file) => TEST_FILE.test(file));
+  const named = stripVTControlCharacters(output)
+    .replaceAll('\\', '/')
+    .split(/\r?\n/)
+    .filter((line) => FAILURE_LINE.test(line))
+    .map((line) => testFiles.filter((file) => namesPath(line, file)));
+  if (named.some((files) => files.length === 0)) return [];
+
+  const files = [...new Set(named.flat())];
+  const changed = new Set(paths('diff', '--name-only', '--relative', '-z', `${base}...HEAD`));
+  return files.some((file) => changed.has(file) || SHELL_UNSAFE.test(file)) ? [] : files;
 }
 
 /** Runs every gate and returns { passed, failures, warnings }. */
-export function runGates({ cwd = process.cwd(), base, test, lint, protectedPaths = [] }) {
+export function runGates({ cwd = process.cwd(), base, test, testRerun, lint, protectedPaths = [], consolePaths = [] }) {
   const failures = [];
   const warnings = [];
 
-  if (test && test !== 'none') {
+  const conflict = mergeConflicts(base, cwd);
+  if (conflict === null) {
+    warnings.push({
+      check: 'merge-conflict',
+      where: base,
+      detail: `Could not check for merge conflicts with ${base} (needs git 2.38 or later).`,
+    });
+  } else if (conflict) {
+    const files = conflict.files.join(', ');
+    failures.push({
+      check: 'merge-conflict',
+      title: files ? `Merge conflict in ${files}` : `Merge conflict with ${base}`,
+      severity: 'blocker',
+      route: 'architect',
+      where: base,
+      detail: files
+        ? `This branch conflicts with ${base} in: ${files}. The test and lint commands were not run.`
+        : `This branch conflicts with ${base}. The test and lint commands were not run. Git names no file:\n${conflict.messages}`,
+    });
+  }
+  // A conflicted branch changes before it ships, so a test or lint run now is wasted.
+  const conflicted = Boolean(conflict);
+
+  if (!conflicted && test && test !== 'none') {
     const result = runCommand(test, cwd);
     if (!result.ok) {
-      failures.push({
-        check: 'test',
-        title: 'Test command failed',
-        severity: 'blocker',
-        route: 'architect',
-        where: 'n/a',
-        detail: `\`${test}\` exited non-zero. Last output:\n${result.tail}`,
-      });
+      const files = testRerun && testRerun !== 'none' ? filesToRerun(result.output, base, cwd) : [];
+      let rerun = null;
+      if (files.length > 0) {
+        const quoted = files.map((file) => `"${file}"`).join(' ');
+        // A replacer function, so a `$` in a path is never read as a pattern.
+        rerun = runCommand(testRerun.replaceAll('{files}', () => quoted), cwd);
+      }
+      if (rerun?.ok) {
+        warnings.push({
+          check: 'flaky-test',
+          where: files.join(', '),
+          detail: `Failed, then passed on one rerun: ${files.join(', ')}`,
+        });
+      } else {
+        failures.push({
+          check: 'test',
+          title: 'Test command failed',
+          severity: 'blocker',
+          route: 'architect',
+          where: 'n/a',
+          detail: rerun
+            ? `\`${test}\` exited non-zero, and the rerun of ${files.join(', ')} failed too. Rerun output:\n${rerun.tail}`
+            : `\`${test}\` exited non-zero. Last output:\n${result.tail}`,
+        });
+      }
     }
   }
 
-  if (lint && lint !== 'none') {
+  if (!conflicted && lint && lint !== 'none') {
     const result = runCommand(lint, cwd);
     if (!result.ok) {
       failures.push({
@@ -181,8 +285,8 @@ export function runGates({ cwd = process.cwd(), base, test, lint, protectedPaths
       });
     }
     if (!PROSE_FILE.test(file)) {
-      for (const { label, pattern } of DEBUG_LEFTOVERS) {
-        if (pattern.test(text)) {
+      for (const { label, pattern, allowedOnPaths } of DEBUG_LEFTOVERS) {
+        if (pattern.test(text) && !(allowedOnPaths && isUnder(file, consolePaths))) {
           failures.push({
             check: 'debug-leftover',
             title: `Debug leftover (${label}) in ${file}`,
@@ -230,11 +334,8 @@ export function runGates({ cwd = process.cwd(), base, test, lint, protectedPaths
   }
 
   const changed = git(['diff', '--name-only', `${base}...HEAD`], cwd).split('\n').filter(Boolean);
-  const extra = protectedPaths.map((p) => p.replace(/\/+$/, ''));
   for (const file of changed) {
-    const isProtected =
-      PROTECTED_DEFAULTS.some((p) => p.test(file)) || extra.some((p) => file === p || file.startsWith(`${p}/`));
-    if (isProtected) {
+    if (PROTECTED_DEFAULTS.some((p) => p.test(file)) || isUnder(file, protectedPaths)) {
       warnings.push({ check: 'protected-file', where: file, detail: `Sensitive file changed: ${file}` });
     }
   }
@@ -272,7 +373,7 @@ function formatFinding(number, failure) {
  *   accepted by user             -> honored: nothing is written
  *   open or planned              -> already recorded: nothing is written
  *   resolved (fixed or answered) -> escalated: written once with route user
- * test and lint failures only match open or planned findings.
+ * merge-conflict, test, and lint failures only match open or planned findings.
  * Returns { written, honored }: the finding numbers written, and the honored
  * failures as { failure, number, title }.
  */
@@ -360,8 +461,10 @@ function main() {
       options: {
         base: { type: 'string' },
         test: { type: 'string' },
+        'test-rerun': { type: 'string' },
         lint: { type: 'string' },
         protected: { type: 'string' },
+        'allow-console': { type: 'string' },
         notes: { type: 'string' },
         json: { type: 'boolean', default: false },
       },
@@ -374,6 +477,11 @@ function main() {
     process.stderr.write('Missing --base <branch>.\n');
     return 2;
   }
+  const testRerun = values['test-rerun'];
+  if (testRerun !== undefined && testRerun !== 'none' && !testRerun.includes('{files}')) {
+    process.stderr.write('--test-rerun needs {files} where the test files go.\n');
+    return 2;
+  }
   const cwd = process.cwd();
   const base = resolveBaseRef(values.base, cwd);
   if (!refExists(base, cwd)) {
@@ -381,12 +489,15 @@ function main() {
     return 2;
   }
 
+  const pathList = (value) => (value ? value.split(',').map((p) => p.trim()).filter(Boolean) : []);
   const gateResult = runGates({
     cwd,
     base,
     test: values.test,
+    testRerun,
     lint: values.lint,
-    protectedPaths: values.protected ? values.protected.split(',').map((p) => p.trim()).filter(Boolean) : [],
+    protectedPaths: pathList(values.protected),
+    consolePaths: pathList(values['allow-console']),
   });
   const { written: findings, honored } = values.notes
     ? appendFindings(path.resolve(values.notes), gateResult.failures)

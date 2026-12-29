@@ -7,7 +7,9 @@
 // It makes sure the primary checkout has a git-excluded .gsd/ folder and an
 // orca.yaml listing .gsd as a shared directory (created only when absent, never
 // edited), and, when run from a linked worktree, links the worktree's .gsd to
-// the primary one the way Orca does.
+// the primary one the way Orca does, and copies the primary checkout's
+// git-ignored .env files that the worktree lacks. It never overwrites one, and
+// prints file names only.
 //
 // Exit code: 0 on success (warnings allowed), 1 when setup could not be done.
 
@@ -158,10 +160,25 @@ function linkShared(name, target) {
   if (!isIgnored(toplevel, name)) appendExclude(excludeFile, name);
 }
 
-if (!isPrimary) {
-  linkShared('.gsd', primaryGsd);
+// 7. Env files. Git does not check out ignored files, so a new worktree lacks them.
+function copyEnvFiles() {
+  for (const entry of fs.readdirSync(primary, { withFileTypes: true })) {
+    const { name } = entry;
+    if (!entry.isFile() || !(name === '.env' || name.startsWith('.env.'))) continue;
+    if (!isIgnored(primary, name) || !isIgnored(toplevel, name)) continue;
+    const copy = path.join(toplevel, name);
+    // lstat, so a dangling link counts as present.
+    if (fs.lstatSync(copy, { throwIfNoEntry: false })) continue;
+    fs.copyFileSync(path.join(primary, name), copy, fs.constants.COPYFILE_EXCL);
+    actions.push(`copied ${name}`);
+  }
 }
 
-// 7. Output.
+if (!isPrimary) {
+  linkShared('.gsd', primaryGsd);
+  copyEnvFiles();
+}
+
+// 8. Output.
 if (actions.length === 0) process.stdout.write('gsd-setup: already set up\n');
 else for (const a of actions) process.stdout.write(`gsd-setup: ${a}\n`);

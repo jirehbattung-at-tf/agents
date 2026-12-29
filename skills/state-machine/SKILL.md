@@ -42,7 +42,7 @@ Before reading or writing `.gsd/` for the first time in a run, run this from the
 node "${CLAUDE_SKILL_DIR}/scripts/gsd-setup.mjs"
 ```
 
-It creates `.gsd/`, git-excludes it, sets up Orca's shared `.gsd` (`orca.yaml`, and the link from a linked worktree). It is safe to run every time. If it exits non-zero, stop and show the user its message. If it warns about `orca.yaml`, pass the warning on to the user.
+It creates `.gsd/`, git-excludes it, sets up Orca's shared `.gsd` (`orca.yaml`, and the link from a linked worktree). From a linked worktree it also copies each git-ignored `.env` or `.env.*` file at the primary checkout's root that the worktree lacks: it never overwrites a file, prints file names only, and later changes in the main checkout do not carry over to a copy. It is safe to run every time. If it exits non-zero, stop and show the user its message. If it warns about `orca.yaml`, pass the warning on to the user.
 
 If `${CLAUDE_SKILL_DIR}` is not substituted in your environment, the script is at `scripts/gsd-setup.mjs` inside this skill's folder.
 
@@ -63,17 +63,18 @@ Never stage or commit anything under `.gsd/`.
 
 - **Merge-only:** add new patterns, stack details, and discoveries. Never delete or overwrite what is there.
 - **Four sections reflect the present, not history, and are updated in place** when the user gives new or corrected information:
-  - `## Conventions` - base branch, branch naming, commit format, PR template, ticket reference, protected files, other team rules. Two entries are optional and asked by the role that first needs them: `RFC location` (`repo <folder>` or `clickup-doc <space or folder>`, asked by the Architect) and `ClickUp list` (`<name> (<id>)`, asked by the PM).
+  - `## Conventions` - base branch, branch naming, commit format, PR template, ticket reference, protected files, other team rules. Two entries are optional and asked by the role that first needs them: `RFC location` (`repo <folder>` or `clickup-doc <space or folder>`, asked by the Architect) and `ClickUp list` (`<name> (<id>)`, asked by the PM). A third optional entry, `Console output paths`, is maintained by the user: the files and folders, comma-separated, where console output is intended.
   - `## Commands` - the exact commands the gates and the `evidence` skill use, one per line:
     ```markdown
     ## Commands
     - test: <command>
+    - test rerun: <command with {files}>
     - lint: <command>
     - start: <command>
     - app url: <url>
     - auth state: <file under .gsd/, or none>
     ```
-    `start` starts the app from a fresh checkout, including installing dependencies. `app url` is where it answers locally. `auth state` is the saved browser session the `evidence` skill signs in with, or `none` when the app needs no sign-in. Write `none` for a command the project does not have.
+    `start` starts the app from a fresh checkout, including installing dependencies. `app url` is where it answers locally. `auth state` is the saved browser session the `evidence` skill signs in with, or `none` when the app needs no sign-in. Write `none` for a command the project does not have. `test rerun` is optional: the gates use it to run the failing test files once more after `test` fails. It holds `{files}` where those files go, must take them as literal paths and run every one of them (for Jest, `--runTestsByPath`), and must also run every other step of `test`, such as a build. Set it only when `test` runs every test file whatever fails, because the rerun covers only the files the output names. A `test` that stops at its first failure (`--bail` in Jest and Vitest, `-x` in pytest), on the command line or in the runner's config, does not qualify. Pytest also needs `--continue-on-collection-errors` in `test`: by default, one file that fails to import keeps every other file from running.
   - `## Local sign-in` (only when `auth state` is not `none`) - how the `evidence` skill signs in locally: `script` (the sign-in script under `.gsd/`), `sign-in path` (where the app redirects when signed out), and any local setup step the sign-in depends on.
   - `## Workflow options` - which optional parts of the workflow this project uses:
     ```markdown

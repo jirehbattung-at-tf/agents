@@ -131,7 +131,7 @@ Git records what changed. These files record only what git cannot: what was appr
 | Skill | Description |
 |---|---|
 | `state-machine` | The `.gsd/` layout, the status and notes files, finding routes, and the stop protocol. Loaded by every role. |
-| `gates` | The mechanical checks as a script: test and lint commands, skip markers, debug leftovers, and placeholder copy on added lines, AI attribution in commits, protected files, branch freshness. |
+| `gates` | The mechanical checks as a script: merge conflicts with the base, test and lint commands (with one rerun of failing test files), skip markers, debug leftovers, and placeholder copy on added lines, AI attribution in commits, protected files, branch freshness. Console output is allowed on the paths listed under `Console output paths`. |
 | `grilling` | The Architect's interview before it proposes, one round of numbered questions at a time. Also usable on demand ("grill me"). From Matt Pocock's skills (MIT). |
 | `simplicity-standards` | What simpler code means. Loaded by the Builder's simplification pass and the `review` skill. |
 | `testing-standards` | What earns a test, what never does, how strong a test must be, and how tests are pruned and judged. |
@@ -327,7 +327,7 @@ Each role can run in Claude Code or in Codex. The default is Claude.
 
 ### Orca
 
-**Share `.gsd/` between workspaces.** Every workspace of a repository must see the same `.gsd/`, so that `project-context.md` is shared and each feature folder survives its workspace. This is set up automatically: the first time a role (Architect, PM, or Reviewer in peer mode) runs in a repository, it runs `skills/state-machine/scripts/gsd-setup.mjs`. The script creates and git-excludes `.gsd/` in the primary checkout, creates an untracked `orca.yaml` there when none exists, and, inside a linked workspace, links the workspace's `.gsd` to the primary one. To set it up by hand, `orca.yaml` at the root of the primary checkout is:
+**Share `.gsd/` between workspaces.** Every workspace of a repository must see the same `.gsd/`, so that `project-context.md` is shared and each feature folder survives its workspace. This is set up automatically: the first time a role (Architect, PM, or Reviewer in peer mode) runs in a repository, it runs `skills/state-machine/scripts/gsd-setup.mjs`. The script creates and git-excludes `.gsd/` in the primary checkout, creates an untracked `orca.yaml` there when none exists, and, inside a linked workspace, links the workspace's `.gsd` to the primary one. There it also copies each git-ignored `.env` or `.env.*` file at the primary checkout's root that the workspace lacks. An existing file is never overwritten, and later changes in the main checkout do not carry over to a copy. To set it up by hand, `orca.yaml` at the root of the primary checkout is:
 
 ```yaml
 worktree:
