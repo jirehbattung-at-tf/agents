@@ -365,8 +365,8 @@ node <path to this repository>/skills/state-machine/scripts/ledger.mjs [--gsd .g
 
 ## Tests
 
-The scripts have tests. The role and skill files are verified by running a ticket through the pipeline.
+The scripts have tests. The role and skill files are verified by running a ticket through the pipeline, and the names the coordinator launches are tested too.
 
 ```bash
-node --test scripts/install.test.mjs skills/gates/scripts/gates.test.mjs skills/state-machine/scripts/gsd-setup.test.mjs skills/state-machine/scripts/ledger.test.mjs
+node --test "scripts/*.test.mjs" "skills/*/scripts/*.test.mjs"
 ```

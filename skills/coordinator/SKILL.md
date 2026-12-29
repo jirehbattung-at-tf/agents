@@ -217,7 +217,7 @@ orca terminal send --terminal <handle> --text "/rename <Role>" --enter --json
 orca terminal send --terminal <handle> --text '$<skill> Feature: <slug> Branch: <branch> State: .gsd/<slug>/ <instruction>' --enter --json
 ```
 
-- `<command>` is `builder`, `qa`, `reviewer`, or `integrator`. For the Architect's Remediation Mode it is `architect`.
+- `<command>` is `builder`, `qa-engineer`, `reviewer`, or `integrator`. For the Architect's Remediation Mode it is `architect`.
 - `<skill>` is `builder-role`, `qa-role`, `reviewer-role`, or `integrator-role`. For the Architect's Remediation Mode it is `architect`. The `codex` send uses single quotes so PowerShell does not expand `$<skill>`; double any `'` in the user's words.
 - `<Claude model>`, `<model>` (the Codex model), and `<effort>` come from the role's row in the table in Choosing the Tool. Keep `-c model_reasoning_effort=<effort>` unquoted.
 - `<Role>` is the session name shown as the terminal title, so the user can tell the panes apart: `Builder`, `QA`, `Reviewer`, `Integrator`, or `Architect`, matching the role.
