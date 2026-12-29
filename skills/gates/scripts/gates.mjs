@@ -35,8 +35,10 @@ const SKIP_MARKER = new RegExp(
 );
 
 // An output line that reports a failure. ERROR is uppercase only, because the
-// detail of an ordinary failure says "Error:".
-const FAILURE_LINE = /\bFAIL(ED)?\b|\bERROR\b|\b[Uu]nhandled ([Ee]rror|[Rr]ejection)/;
+// detail of an ordinary failure says "Error:". A test that writes no final
+// newline glues its output to the runner's FAIL line, so FAIL may follow other
+// text, but not an underscore: a code such as UPLOAD_FAILED is not a failure line.
+const FAILURE_LINE = /(?<!_)FAIL(ED)?\b|\bERROR\b|\b[Uu]nhandled ([Ee]rror|[Rr]ejection)/;
 // Characters a shell still reads inside double quotes.
 const SHELL_UNSAFE = /["$`%!]/;
 
@@ -160,7 +162,10 @@ function isUnder(file, paths) {
 
 function runCommand(command, cwd) {
   const result = spawnSync(command, { cwd, shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  const output = `${result.stdout || ''}${result.stderr || ''}`.trimEnd();
+  const stdout = result.stdout || '';
+  // Stderr starts on its own line, so no failure line is glued to the end of stdout.
+  const separator = stdout && !stdout.endsWith('\n') ? '\n' : '';
+  const output = `${stdout}${separator}${result.stderr || ''}`.trimEnd();
   return { ok: result.status === 0, output, tail: output.split('\n').slice(-OUTPUT_TAIL_LINES).join('\n') };
 }
 
