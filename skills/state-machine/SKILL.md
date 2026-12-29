@@ -68,12 +68,13 @@ Never stage or commit anything under `.gsd/`.
     ```markdown
     ## Commands
     - test: <command>
+    - test rerun: <command with {files}>
     - lint: <command>
     - start: <command>
     - app url: <url>
     - auth state: <file under .gsd/, or none>
     ```
-    `start` starts the app from a fresh checkout, including installing dependencies. `app url` is where it answers locally. `auth state` is the saved browser session the `evidence` skill signs in with, or `none` when the app needs no sign-in. Write `none` for a command the project does not have.
+    `start` starts the app from a fresh checkout, including installing dependencies. `app url` is where it answers locally. `auth state` is the saved browser session the `evidence` skill signs in with, or `none` when the app needs no sign-in. Write `none` for a command the project does not have. `test rerun` is optional: the gates use it to run the failing test files once more after `test` fails. It holds `{files}` where those files go, must take them as literal paths and run every one of them (for Jest, `--runTestsByPath`), and must also run every other step of `test`, such as a build.
   - `## Local sign-in` (only when `auth state` is not `none`) - how the `evidence` skill signs in locally: `script` (the sign-in script under `.gsd/`), `sign-in path` (where the app redirects when signed out), and any local setup step the sign-in depends on.
   - `## Workflow options` - which optional parts of the workflow this project uses:
     ```markdown

@@ -23,6 +23,7 @@ Run from the root of the project being checked, on the feature branch:
 node "${CLAUDE_SKILL_DIR}/scripts/gates.mjs" \
   --base <base-branch> \
   --test "<test command>" \
+  --test-rerun "<test rerun command>" \
   --lint "<lint command>" \
   --protected <path,path> \
   --notes .gsd/<slug>/notes.md
@@ -36,6 +37,7 @@ Where the values come from:
 |---|---|
 | `--base` | The **Base Branch** in `.gsd/<slug>/spec.md`, as a plain branch name. For a stacked branch whose parent has merged, the branch the parent merged into (`state-machine` Section 3). The script compares with `origin/<base>`, after a best-effort fetch, when that ref exists, else with the local base |
 | `--test`, `--lint` | The `## Commands` section of `.gsd/project-context.md`. Omit the flag when the entry is `none` |
+| `--test-rerun` | The `test rerun` line of `## Commands`. Omit the flag when there is none or it reads `none`. A value without `{files}` is a usage error |
 | `--protected` | The **Protected files** entry of `## Conventions` in `.gsd/project-context.md`, comma-separated. Omit when there are none |
 | `--notes` | Always pass it. The script records its own findings, so no role has to restate them |
 
@@ -46,7 +48,7 @@ Add `--json` for a machine-readable result.
 | Check | Result | Finding route |
 |---|---|---|
 | `merge-conflict` - the branch conflicts with its base. The test and lint commands are then not run | Fails | architect |
-| `test` - the test command exits non-zero | Fails | architect |
+| `test` - the test command exits non-zero, and no rerun passes (see **Rerun**) | Fails | architect |
 | `lint` - the lint command exits non-zero | Fails | direct |
 | `skip-marker` - a skipped, focused, or pending test on a line this branch added, in a test file | Fails | qa |
 | `debug-leftover` - console output, a debugger statement, or an unresolved marker comment on a line this branch added, outside prose and data files | Fails | direct |
@@ -54,8 +56,18 @@ Add `--json` for a machine-readable result.
 | `ai-attribution` - AI attribution in a commit message on the branch (Rule Zero of the `git-standards` skill) | Fails | user |
 | `protected-file` - CI or deploy configuration, a dependency manifest or lockfile, build configuration, or a path given with `--protected` was changed | Warning | none |
 | `branch-freshness` - the base branch has commits this branch does not | Warning | none |
+| `flaky-test` - the test command failed, and its failing test files passed on one rerun. The warning names them | Warning | none |
 
 The `merge-conflict` check runs first, with `git merge-tree`, so it changes nothing in the checkout. When git cannot check (a version older than 2.38), it is a `merge-conflict` warning instead and the run continues.
+
+### Rerun
+
+With `--test-rerun`, a failed test command gets one rerun of its failing test files, so a load timeout in an untouched test does not fail the gates. The script reads them from the failure lines of the output (`FAIL`, `FAILED`, `ERROR`, or an unhandled error or rejection), and runs the rerun command with their paths in place of `{files}`. If the rerun passes, it is a `flaky-test` warning. If it fails, it is the `test` failure, with the rerun's output.
+
+There is no rerun, and the gates fail on the first run, when:
+- the output has no failure line, or one that names no tracked test file;
+- the branch changed one of the named test files;
+- a named path holds a character the shell reads inside double quotes (`"`, `$`, a backtick, `%`, `!`).
 
 "A line this branch added" means a `+` line of `git diff <base-ref>...HEAD`, where the base ref is `origin/<base>` or the local base as the `--base` row says. Anything that was already there is not the branch's doing and is not flagged.
 
@@ -70,7 +82,7 @@ The `merge-conflict` check runs first, with `git merge-tree`, so it changes noth
   - no match: written as a new finding with its normal route.
 
   `merge-conflict`, `test`, and `lint` failures have no line or commit to match, so they are never honored or escalated: each failing run without an open finding for that check writes a new one.
-- **Exit 2:** the script was called wrongly (missing `--base`, or a base branch that exists neither on `origin` nor locally). Fix the call.
+- **Exit 2:** the script was called wrongly (missing `--base`, a `--test-rerun` without `{files}`, or a base branch that exists neither on `origin` nor locally). Fix the call.
 
 The coordinator records a pass, with its warnings, in `## Gates` of `status.md`.
 

@@ -4,6 +4,7 @@
 // Run from the repository root of the project being checked:
 //   node gates.mjs --base <branch> [--test "<cmd>"] [--lint "<cmd>"]
 //                  [--protected <path,path>] [--notes <notes.md>] [--json]
+//                  [--test-rerun "<cmd with {files}>"]
 //
 // Exit code: 0 when no check failed (warnings allowed), 1 when any check
 // failed, 2 on a usage error.
@@ -15,7 +16,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
+import { parseArgs, stripVTControlCharacters } from 'node:util';
 
 const OUTPUT_TAIL_LINES = 40;
 
@@ -32,6 +33,12 @@ const SKIP_MARKER = new RegExp(
     '@unittest\\.sk' + 'ip',
   ].join('|'),
 );
+
+// An output line that reports a failure. ERROR is uppercase only, because the
+// detail of an ordinary failure says "Error:".
+const FAILURE_LINE = /\bFAIL(ED)?\b|\bERROR\b|\b[Uu]nhandled ([Ee]rror|[Rr]ejection)/;
+// Characters a shell still reads inside double quotes.
+const SHELL_UNSAFE = /["$`%!]/;
 
 // Debug leftovers are not checked in prose and data files, where the words are ordinary text.
 const PROSE_FILE = /\.(md|mdx|txt|rst|xml|html|json|ya?ml|csv|lock)$/i;
@@ -146,11 +153,38 @@ function mergeConflicts(base, cwd) {
 function runCommand(command, cwd) {
   const result = spawnSync(command, { cwd, shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const output = `${result.stdout || ''}${result.stderr || ''}`.trimEnd();
-  return { ok: result.status === 0, tail: output.split('\n').slice(-OUTPUT_TAIL_LINES).join('\n') };
+  return { ok: result.status === 0, output, tail: output.split('\n').slice(-OUTPUT_TAIL_LINES).join('\n') };
+}
+
+// Whether the line holds the path whole, not as part of a longer path.
+function namesPath(line, file) {
+  const escaped = file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<=^|[\\s"'\`])${escaped}(?=$|[\\s"'\`:>,])`).test(line);
+}
+
+/**
+ * The test files to rerun after a failed test command. Empty unless every
+ * failure line of the output names a test file and the branch changed none of
+ * them, so a failure that cannot be pinned on an untouched test is not rerun.
+ */
+function filesToRerun(output, base, cwd) {
+  // Both lists are relative to cwd, and NUL-separated so no path is quoted.
+  const paths = (...args) => git(args, cwd).split('\0').filter(Boolean);
+  const testFiles = paths('ls-files', '-z').filter((file) => TEST_FILE.test(file));
+  const named = stripVTControlCharacters(output)
+    .replaceAll('\\', '/')
+    .split(/\r?\n/)
+    .filter((line) => FAILURE_LINE.test(line))
+    .map((line) => testFiles.filter((file) => namesPath(line, file)));
+  if (named.some((files) => files.length === 0)) return [];
+
+  const files = [...new Set(named.flat())];
+  const changed = new Set(paths('diff', '--name-only', '--relative', '-z', `${base}...HEAD`));
+  return files.some((file) => changed.has(file) || SHELL_UNSAFE.test(file)) ? [] : files;
 }
 
 /** Runs every gate and returns { passed, failures, warnings }. */
-export function runGates({ cwd = process.cwd(), base, test, lint, protectedPaths = [] }) {
+export function runGates({ cwd = process.cwd(), base, test, testRerun, lint, protectedPaths = [] }) {
   const failures = [];
   const warnings = [];
 
@@ -177,14 +211,31 @@ export function runGates({ cwd = process.cwd(), base, test, lint, protectedPaths
   if (!conflicted && test && test !== 'none') {
     const result = runCommand(test, cwd);
     if (!result.ok) {
-      failures.push({
-        check: 'test',
-        title: 'Test command failed',
-        severity: 'blocker',
-        route: 'architect',
-        where: 'n/a',
-        detail: `\`${test}\` exited non-zero. Last output:\n${result.tail}`,
-      });
+      const files = testRerun && testRerun !== 'none' ? filesToRerun(result.output, base, cwd) : [];
+      let rerun = null;
+      if (files.length > 0) {
+        const quoted = files.map((file) => `"${file}"`).join(' ');
+        // A replacer function, so a `$` in a path is never read as a pattern.
+        rerun = runCommand(testRerun.replaceAll('{files}', () => quoted), cwd);
+      }
+      if (rerun?.ok) {
+        warnings.push({
+          check: 'flaky-test',
+          where: files.join(', '),
+          detail: `Failed, then passed on one rerun: ${files.join(', ')}`,
+        });
+      } else {
+        failures.push({
+          check: 'test',
+          title: 'Test command failed',
+          severity: 'blocker',
+          route: 'architect',
+          where: 'n/a',
+          detail: rerun
+            ? `\`${test}\` exited non-zero, and the rerun of ${files.join(', ')} failed too. Rerun output:\n${rerun.tail}`
+            : `\`${test}\` exited non-zero. Last output:\n${result.tail}`,
+        });
+      }
     }
   }
 
@@ -397,6 +448,7 @@ function main() {
       options: {
         base: { type: 'string' },
         test: { type: 'string' },
+        'test-rerun': { type: 'string' },
         lint: { type: 'string' },
         protected: { type: 'string' },
         notes: { type: 'string' },
@@ -411,6 +463,11 @@ function main() {
     process.stderr.write('Missing --base <branch>.\n');
     return 2;
   }
+  const testRerun = values['test-rerun'];
+  if (testRerun !== undefined && testRerun !== 'none' && !testRerun.includes('{files}')) {
+    process.stderr.write('--test-rerun needs {files} where the test files go.\n');
+    return 2;
+  }
   const cwd = process.cwd();
   const base = resolveBaseRef(values.base, cwd);
   if (!refExists(base, cwd)) {
@@ -422,6 +479,7 @@ function main() {
     cwd,
     base,
     test: values.test,
+    testRerun,
     lint: values.lint,
     protectedPaths: values.protected ? values.protected.split(',').map((p) => p.trim()).filter(Boolean) : [],
   });
