@@ -134,20 +134,23 @@ export function parseAddedLines(diff) {
 }
 
 /**
- * The files that conflict between the base and the branch, or null when git
- * cannot check (older than 2.38, or no shared history). `git merge-tree` reads
- * the two commits only, so the checkout is not touched.
+ * The conflict between the base and the branch as { files, messages }, false
+ * when they merge cleanly, or null when git cannot check (older than 2.38, or
+ * no shared history). The exit status decides, because git can report a
+ * conflict that names no file. `git merge-tree` reads the two commits only, so
+ * the checkout is not touched.
  */
 function mergeConflicts(base, cwd) {
-  const result = spawnSync('git', ['merge-tree', '--write-tree', '--name-only', '--no-messages', base, 'HEAD'], {
+  const result = spawnSync('git', ['merge-tree', '--write-tree', '--name-only', base, 'HEAD'], {
     cwd,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
-  if (result.status === 0) return [];
+  if (result.status === 0) return false;
   if (result.status !== 1) return null;
-  // A tree ID, then one conflicting file per line.
-  return result.stdout.trim().split('\n').slice(1);
+  // A tree ID and one conflicting file per line, a blank line, then git's messages.
+  const [names, ...messages] = result.stdout.split('\n\n');
+  return { files: names.trim().split('\n').slice(1), messages: messages.join('\n\n').trim() };
 }
 
 // Whether the file is one of the paths, or inside one of them.
@@ -193,25 +196,28 @@ export function runGates({ cwd = process.cwd(), base, test, testRerun, lint, pro
   const failures = [];
   const warnings = [];
 
-  const conflicts = mergeConflicts(base, cwd);
-  if (conflicts === null) {
+  const conflict = mergeConflicts(base, cwd);
+  if (conflict === null) {
     warnings.push({
       check: 'merge-conflict',
       where: base,
       detail: `Could not check for merge conflicts with ${base} (needs git 2.38 or later).`,
     });
-  } else if (conflicts.length > 0) {
+  } else if (conflict) {
+    const files = conflict.files.join(', ');
     failures.push({
       check: 'merge-conflict',
-      title: `Merge conflict in ${conflicts.join(', ')}`,
+      title: files ? `Merge conflict in ${files}` : `Merge conflict with ${base}`,
       severity: 'blocker',
       route: 'architect',
       where: base,
-      detail: `This branch conflicts with ${base} in: ${conflicts.join(', ')}. The test and lint commands were not run.`,
+      detail: files
+        ? `This branch conflicts with ${base} in: ${files}. The test and lint commands were not run.`
+        : `This branch conflicts with ${base}. The test and lint commands were not run. Git names no file:\n${conflict.messages}`,
     });
   }
   // A conflicted branch changes before it ships, so a test or lint run now is wasted.
-  const conflicted = conflicts?.length > 0;
+  const conflicted = Boolean(conflict);
 
   if (!conflicted && test && test !== 'none') {
     const result = runCommand(test, cwd);
