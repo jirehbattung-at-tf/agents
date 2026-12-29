@@ -200,3 +200,24 @@ test('ignores a leftover Backlog option set to on: creates no backlog anywhere a
   assert.equal(fs.existsSync(path.join(wt, 'backlog')), false);
   assert.equal(fs.readFileSync(path.join(primary, 'orca.yaml'), 'utf8'), EXPECTED_ORCA_YAML);
 });
+
+test('from a linked worktree, copies the git-ignored .env files it lacks, keeps the ones it has, and prints no contents', () => {
+  const primary = repo({ '.gitignore': '.env\n.env.local\n.env.production\n' });
+  fs.writeFileSync(path.join(primary, '.env'), 'KEY=primary-secret-1\n');
+  fs.writeFileSync(path.join(primary, '.env.local'), 'KEY=primary-secret-2\n');
+  fs.writeFileSync(path.join(primary, '.env.production'), 'KEY=primary-secret-3\n');
+  // Untracked but not ignored: copying it would dirty the worktree.
+  fs.writeFileSync(path.join(primary, '.env.shared'), 'KEY=primary-secret-4\n');
+  const wt = worktree(primary);
+  fs.writeFileSync(path.join(wt, '.env.production'), 'KEY=worktree-secret\n');
+
+  const result = setup(wt);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(fs.readFileSync(path.join(wt, '.env'), 'utf8'), 'KEY=primary-secret-1\n');
+  assert.equal(fs.readFileSync(path.join(wt, '.env.local'), 'utf8'), 'KEY=primary-secret-2\n');
+  assert.equal(fs.readFileSync(path.join(wt, '.env.production'), 'utf8'), 'KEY=worktree-secret\n');
+  assert.equal(fs.existsSync(path.join(wt, '.env.shared')), false);
+  assert.deepEqual(result.stdout.match(/copied .*$/gm).sort(), ['copied .env', 'copied .env.local']);
+  assert.doesNotMatch(result.stdout + result.stderr, /secret/);
+});
