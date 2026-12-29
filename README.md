@@ -157,6 +157,7 @@ The Architect asks about these once per project and records the answer under `##
 | `copywriting`, `copy-editing` | Marketing and page copy. Selected per ticket by the Architect when the work involves copy. |
 | `lavish` | Turns plans, comparisons, and reports into reviewable HTML pages. |
 | `back-prop` | Back-propagates reusable components from a deployed prototype into the canonical component library. |
+| `daily-update` | Drafts your daily work update for Slack from GitHub, ClickUp, and the channel itself. Run `/daily-update` from the project; it reads `## Daily update` in that project's `.gsd/project-context.md`. It never sends. |
 
 > To add a skill, create `skills/<name>/SKILL.md` with a `name` and a `description` in its frontmatter, then run the install script again. The Architect uses the description to decide relevance and records the skills it selects on the spec's `Skills:` line, so the Builder and QA Engineer load exactly those.
 
