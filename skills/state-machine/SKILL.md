@@ -42,7 +42,7 @@ Before reading or writing `.gsd/` for the first time in a run, run this from the
 node "${CLAUDE_SKILL_DIR}/scripts/gsd-setup.mjs"
 ```
 
-It creates `.gsd/`, git-excludes it, sets up Orca's shared `.gsd` (`orca.yaml`, and the link from a linked worktree). It is safe to run every time. If it exits non-zero, stop and show the user its message. If it warns about `orca.yaml`, pass the warning on to the user.
+It creates `.gsd/`, git-excludes it, sets up Orca's shared `.gsd` (`orca.yaml`, and the link from a linked worktree). From a linked worktree it also copies each git-ignored `.env` or `.env.*` file at the primary checkout's root that the worktree lacks: it never overwrites a file, prints file names only, and later changes in the main checkout do not carry over to a copy. It is safe to run every time. If it exits non-zero, stop and show the user its message. If it warns about `orca.yaml`, pass the warning on to the user.
 
 If `${CLAUDE_SKILL_DIR}` is not substituted in your environment, the script is at `scripts/gsd-setup.mjs` inside this skill's folder.
 

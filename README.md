@@ -327,7 +327,7 @@ Each role can run in Claude Code or in Codex. The default is Claude.
 
 ### Orca
 
-**Share `.gsd/` between workspaces.** Every workspace of a repository must see the same `.gsd/`, so that `project-context.md` is shared and each feature folder survives its workspace. This is set up automatically: the first time a role (Architect, PM, or Reviewer in peer mode) runs in a repository, it runs `skills/state-machine/scripts/gsd-setup.mjs`. The script creates and git-excludes `.gsd/` in the primary checkout, creates an untracked `orca.yaml` there when none exists, and, inside a linked workspace, links the workspace's `.gsd` to the primary one. To set it up by hand, `orca.yaml` at the root of the primary checkout is:
+**Share `.gsd/` between workspaces.** Every workspace of a repository must see the same `.gsd/`, so that `project-context.md` is shared and each feature folder survives its workspace. This is set up automatically: the first time a role (Architect, PM, or Reviewer in peer mode) runs in a repository, it runs `skills/state-machine/scripts/gsd-setup.mjs`. The script creates and git-excludes `.gsd/` in the primary checkout, creates an untracked `orca.yaml` there when none exists, and, inside a linked workspace, links the workspace's `.gsd` to the primary one. There it also copies each git-ignored `.env` or `.env.*` file at the primary checkout's root that the workspace lacks. An existing file is never overwritten, and later changes in the main checkout do not carry over to a copy. To set it up by hand, `orca.yaml` at the root of the primary checkout is:
 
 ```yaml
 worktree:
