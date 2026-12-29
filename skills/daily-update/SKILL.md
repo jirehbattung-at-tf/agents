@@ -89,7 +89,7 @@ Thanks!
 ## Writing rules
 
 - Links: PR first, then ticket, both linked text, the ticket always in the project's ticket link pattern. A PR without a ticket shows only the PR.
-- Descriptions: one line, starting with a present-tense verb ("adds", "shows", "fixes"), saying what changes for the user. A docs-only proposal starts with "proposal for". Take them from the PR's title and body, never from guesswork. Add a sub-bullet only when the reader needs it to act.
+- Descriptions: one line, starting with a present-tense verb ("adds", "shows", "fixes"), saying what changes for the user. A docs-only proposal starts with "proposal for". Take them from the PR's title and body, or from the ticket when there is no PR, never from guesswork. Add a sub-bullet only when the reader needs it to act.
 - "See it at" comes from the PR body's How to Test and Changes. If it cannot be found there, ask the user.
 - Tags are real mentions, `<@USERID>`. A section's main person goes in the heading, with singular or plural wording as it fits. When that person is not needed for one of the PRs, or a section has no single main person, tag per PR in a sub-bullet instead. Everyone else gets a sub-bullet with a specific ask, following the settings.
 - "(passed QA)" only when an earlier update listed the ticket under Ready for QA (or "For QA").
