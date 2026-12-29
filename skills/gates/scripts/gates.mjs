@@ -4,7 +4,7 @@
 // Run from the repository root of the project being checked:
 //   node gates.mjs --base <branch> [--test "<cmd>"] [--lint "<cmd>"]
 //                  [--protected <path,path>] [--notes <notes.md>] [--json]
-//                  [--test-rerun "<cmd with {files}>"]
+//                  [--test-rerun "<cmd with {files}>"] [--allow-console <path,path>]
 //
 // Exit code: 0 when no check failed (warnings allowed), 1 when any check
 // failed, 2 on a usage error.
@@ -43,7 +43,7 @@ const SHELL_UNSAFE = /["$`%!]/;
 // Debug leftovers are not checked in prose and data files, where the words are ordinary text.
 const PROSE_FILE = /\.(md|mdx|txt|rst|xml|html|json|ya?ml|csv|lock)$/i;
 const DEBUG_LEFTOVERS = [
-  { label: 'console output', pattern: new RegExp('\\bconsole\\.' + 'log\\s*\\(') },
+  { label: 'console output', pattern: new RegExp('\\bconsole\\.' + 'log\\s*\\('), allowedOnPaths: true },
   { label: 'debugger statement', pattern: new RegExp('^\\s*debug' + 'ger\\s*;?\\s*$') },
   { label: 'unresolved marker', pattern: new RegExp('\\b(?:TO' + 'DO|FIX' + 'ME)\\b') },
 ];
@@ -150,6 +150,11 @@ function mergeConflicts(base, cwd) {
   return result.stdout.trim().split('\n').slice(1);
 }
 
+// Whether the file is one of the paths, or inside one of them.
+function isUnder(file, paths) {
+  return paths.map((p) => p.replace(/\/+$/, '')).some((p) => file === p || file.startsWith(`${p}/`));
+}
+
 function runCommand(command, cwd) {
   const result = spawnSync(command, { cwd, shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const output = `${result.stdout || ''}${result.stderr || ''}`.trimEnd();
@@ -184,7 +189,7 @@ function filesToRerun(output, base, cwd) {
 }
 
 /** Runs every gate and returns { passed, failures, warnings }. */
-export function runGates({ cwd = process.cwd(), base, test, testRerun, lint, protectedPaths = [] }) {
+export function runGates({ cwd = process.cwd(), base, test, testRerun, lint, protectedPaths = [], consolePaths = [] }) {
   const failures = [];
   const warnings = [];
 
@@ -269,8 +274,8 @@ export function runGates({ cwd = process.cwd(), base, test, testRerun, lint, pro
       });
     }
     if (!PROSE_FILE.test(file)) {
-      for (const { label, pattern } of DEBUG_LEFTOVERS) {
-        if (pattern.test(text)) {
+      for (const { label, pattern, allowedOnPaths } of DEBUG_LEFTOVERS) {
+        if (pattern.test(text) && !(allowedOnPaths && isUnder(file, consolePaths))) {
           failures.push({
             check: 'debug-leftover',
             title: `Debug leftover (${label}) in ${file}`,
@@ -318,11 +323,8 @@ export function runGates({ cwd = process.cwd(), base, test, testRerun, lint, pro
   }
 
   const changed = git(['diff', '--name-only', `${base}...HEAD`], cwd).split('\n').filter(Boolean);
-  const extra = protectedPaths.map((p) => p.replace(/\/+$/, ''));
   for (const file of changed) {
-    const isProtected =
-      PROTECTED_DEFAULTS.some((p) => p.test(file)) || extra.some((p) => file === p || file.startsWith(`${p}/`));
-    if (isProtected) {
+    if (PROTECTED_DEFAULTS.some((p) => p.test(file)) || isUnder(file, protectedPaths)) {
       warnings.push({ check: 'protected-file', where: file, detail: `Sensitive file changed: ${file}` });
     }
   }
@@ -451,6 +453,7 @@ function main() {
         'test-rerun': { type: 'string' },
         lint: { type: 'string' },
         protected: { type: 'string' },
+        'allow-console': { type: 'string' },
         notes: { type: 'string' },
         json: { type: 'boolean', default: false },
       },
@@ -475,13 +478,15 @@ function main() {
     return 2;
   }
 
+  const pathList = (value) => (value ? value.split(',').map((p) => p.trim()).filter(Boolean) : []);
   const gateResult = runGates({
     cwd,
     base,
     test: values.test,
     testRerun,
     lint: values.lint,
-    protectedPaths: values.protected ? values.protected.split(',').map((p) => p.trim()).filter(Boolean) : [],
+    protectedPaths: pathList(values.protected),
+    consolePaths: pathList(values['allow-console']),
   });
   const { written: findings, honored } = values.notes
     ? appendFindings(path.resolve(values.notes), gateResult.failures)

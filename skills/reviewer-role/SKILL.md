@@ -129,7 +129,7 @@ Analyze **only the added or modified lines**. Do not flag pre-existing technical
 
 1. **Completeness:** does the new code explicitly and safely satisfy every Acceptance Criterion?
 2. **Quality & Safety:** are there bugs, unhandled edge cases, or security flaws introduced by these changes?
-3. **Cleanliness:** did the developer leave debug artifacts behind (console output, skipped or focused tests, unresolved marker comments)?
+3. **Cleanliness:** did the developer leave debug artifacts behind (console output, skipped or focused tests, unresolved marker comments)? Console output is not one in a file that is, or is inside, a path listed in the `Console output paths` entry of `## Conventions` in `.gsd/project-context.md`.
 4. **Skill compliance:** does the code violate a rule of a skill loaded in P1?
 5. **Test value:** judge the PR's tests by Section 7 of the testing-standards skill. An Acceptance Criterion whose behavior no test would catch breaking, or a removed test with no justification, is a blocking issue. If the repository has no automated tests for this kind of code, a missing test is a non-blocking suggestion. A test that protects nothing, cannot fail, or duplicates another is a non-blocking suggestion. Do not ask for more tests on the grounds of coverage.
 

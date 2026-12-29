@@ -63,7 +63,7 @@ Never stage or commit anything under `.gsd/`.
 
 - **Merge-only:** add new patterns, stack details, and discoveries. Never delete or overwrite what is there.
 - **Four sections reflect the present, not history, and are updated in place** when the user gives new or corrected information:
-  - `## Conventions` - base branch, branch naming, commit format, PR template, ticket reference, protected files, other team rules. Two entries are optional and asked by the role that first needs them: `RFC location` (`repo <folder>` or `clickup-doc <space or folder>`, asked by the Architect) and `ClickUp list` (`<name> (<id>)`, asked by the PM).
+  - `## Conventions` - base branch, branch naming, commit format, PR template, ticket reference, protected files, other team rules. Two entries are optional and asked by the role that first needs them: `RFC location` (`repo <folder>` or `clickup-doc <space or folder>`, asked by the Architect) and `ClickUp list` (`<name> (<id>)`, asked by the PM). A third optional entry, `Console output paths`, is maintained by the user: the files and folders, comma-separated, where console output is intended.
   - `## Commands` - the exact commands the gates and the `evidence` skill use, one per line:
     ```markdown
     ## Commands

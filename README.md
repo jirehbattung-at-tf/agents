@@ -131,7 +131,7 @@ Git records what changed. These files record only what git cannot: what was appr
 | Skill | Description |
 |---|---|
 | `state-machine` | The `.gsd/` layout, the status and notes files, finding routes, and the stop protocol. Loaded by every role. |
-| `gates` | The mechanical checks as a script: merge conflicts with the base, test and lint commands (with one rerun of failing test files), skip markers, debug leftovers, and placeholder copy on added lines, AI attribution in commits, protected files, branch freshness. |
+| `gates` | The mechanical checks as a script: merge conflicts with the base, test and lint commands (with one rerun of failing test files), skip markers, debug leftovers, and placeholder copy on added lines, AI attribution in commits, protected files, branch freshness. Console output is allowed on the paths listed under `Console output paths`. |
 | `grilling` | The Architect's interview before it proposes, one round of numbered questions at a time. Also usable on demand ("grill me"). From Matt Pocock's skills (MIT). |
 | `simplicity-standards` | What simpler code means. Loaded by the Builder's simplification pass and the `review` skill. |
 | `testing-standards` | What earns a test, what never does, how strong a test must be, and how tests are pruned and judged. |

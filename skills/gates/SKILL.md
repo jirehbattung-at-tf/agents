@@ -26,6 +26,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/gates.mjs" \
   --test-rerun "<test rerun command>" \
   --lint "<lint command>" \
   --protected <path,path> \
+  --allow-console <path,path> \
   --notes .gsd/<slug>/notes.md
 ```
 
@@ -39,6 +40,7 @@ Where the values come from:
 | `--test`, `--lint` | The `## Commands` section of `.gsd/project-context.md`. Omit the flag when the entry is `none` |
 | `--test-rerun` | The `test rerun` line of `## Commands`. Omit the flag when there is none or it reads `none`. A value without `{files}` is a usage error |
 | `--protected` | The **Protected files** entry of `## Conventions` in `.gsd/project-context.md`, comma-separated. Omit when there are none |
+| `--allow-console` | The **Console output paths** entry of `## Conventions` in `.gsd/project-context.md`, comma-separated. Omit when there are none |
 | `--notes` | Always pass it. The script records its own findings, so no role has to restate them |
 
 Add `--json` for a machine-readable result.
@@ -51,7 +53,7 @@ Add `--json` for a machine-readable result.
 | `test` - the test command exits non-zero, and no rerun passes (see **Rerun**) | Fails | architect |
 | `lint` - the lint command exits non-zero | Fails | direct |
 | `skip-marker` - a skipped, focused, or pending test on a line this branch added, in a test file | Fails | qa |
-| `debug-leftover` - console output, a debugger statement, or an unresolved marker comment on a line this branch added, outside prose and data files | Fails | direct |
+| `debug-leftover` - console output, a debugger statement, or an unresolved marker comment on a line this branch added, outside prose and data files. Console output is not flagged in a file that is, or is inside, an `--allow-console` path | Fails | direct |
 | `placeholder-copy` - a phrase that marks copy or a value as not final (draft copy, placeholder text, for QA, to be confirmed, TBC, TBD, lorem ipsum) on a line this branch added, outside prose and data files | Fails | user |
 | `ai-attribution` - AI attribution in a commit message on the branch (Rule Zero of the `git-standards` skill) | Fails | user |
 | `protected-file` - CI or deploy configuration, a dependency manifest or lockfile, build configuration, or a path given with `--protected` was changed | Warning | none |
