@@ -71,6 +71,8 @@ There is no rerun, and the gates fail on the first run, when:
 - the branch changed one of the named test files;
 - a named path holds a character the shell reads inside double quotes (`"`, `$`, a backtick, `%`, `!`).
 
+The script cannot see test files that never ran. `test rerun` may therefore be set only when `test` runs every test file whatever fails, so without `--bail` or `-x`, and for pytest with `--continue-on-collection-errors` (`state-machine` Section 4). Otherwise a real failure in a file that never ran passes as flaky.
+
 "A line this branch added" means a `+` line of `git diff <base-ref>...HEAD`, where the base ref is `origin/<base>` or the local base as the `--base` row says. Anything that was already there is not the branch's doing and is not flagged.
 
 ## Reading the Result
