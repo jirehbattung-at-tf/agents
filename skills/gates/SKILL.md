@@ -1,6 +1,6 @@
 ---
 name: gates
-description: Runs the mechanical quality gates on a feature branch - test and lint commands, skip markers, debug leftovers, and placeholder copy on added lines, AI attribution in commit messages, protected files, and branch freshness. Used by the coordinator before the Reviewer.
+description: Runs the mechanical quality gates on a feature branch - merge conflicts, test and lint commands, skip markers, debug leftovers, and placeholder copy on added lines, AI attribution in commit messages, protected files, and branch freshness. Used by the coordinator before the Reviewer.
 user-invocable: false
 ---
 
@@ -45,6 +45,7 @@ Add `--json` for a machine-readable result.
 
 | Check | Result | Finding route |
 |---|---|---|
+| `merge-conflict` - the branch conflicts with its base. The test and lint commands are then not run | Fails | architect |
 | `test` - the test command exits non-zero | Fails | architect |
 | `lint` - the lint command exits non-zero | Fails | direct |
 | `skip-marker` - a skipped, focused, or pending test on a line this branch added, in a test file | Fails | qa |
@@ -53,6 +54,8 @@ Add `--json` for a machine-readable result.
 | `ai-attribution` - AI attribution in a commit message on the branch (Rule Zero of the `git-standards` skill) | Fails | user |
 | `protected-file` - CI or deploy configuration, a dependency manifest or lockfile, build configuration, or a path given with `--protected` was changed | Warning | none |
 | `branch-freshness` - the base branch has commits this branch does not | Warning | none |
+
+The `merge-conflict` check runs first, with `git merge-tree`, so it changes nothing in the checkout. When git cannot check (a version older than 2.38), it is a `merge-conflict` warning instead and the run continues.
 
 "A line this branch added" means a `+` line of `git diff <base-ref>...HEAD`, where the base ref is `origin/<base>` or the local base as the `--base` row says. Anything that was already there is not the branch's doing and is not flagged.
 
@@ -66,7 +69,7 @@ Add `--json` for a machine-readable result.
   - only `resolved (...)`, fixed or answered: the failure still fails and is written once with `route: user`, naming the earlier finding. A re-run does not write it again.
   - no match: written as a new finding with its normal route.
 
-  `test` and `lint` failures have no location, so they are never honored or escalated: each failing run without an open finding for that check writes a new one.
+  `merge-conflict`, `test`, and `lint` failures have no line or commit to match, so they are never honored or escalated: each failing run without an open finding for that check writes a new one.
 - **Exit 2:** the script was called wrongly (missing `--base`, or a base branch that exists neither on `origin` nor locally). Fix the call.
 
 The coordinator records a pass, with its warnings, in `## Gates` of `status.md`.
